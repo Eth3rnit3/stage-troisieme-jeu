@@ -11,6 +11,8 @@ Les croquis du stagiaire définissent l’intention : personnages, décor et com
 3. Comparer les variantes et retenir une version. Contrôler lisibilité en jeu, échelle, poids et formats.
 4. Conserver le fichier source et l’export prévu pour Unity. Claude Code intègre l’asset, règle ses paramètres et teste le résultat en situation.
 
+Les sources de production sont conservées dans `art/` à la racine ; les exports intégrés rejoignent `game/Assets/Game/Art/` ou `Audio/` selon le [cadre d’architecture](ARCHITECTURE.md).
+
 Pour un modèle 3D, conserver le `.blend` et un export explicite compatible avec Unity, par exemple FBX. Pour les images et les sons, définir le format et les dimensions ou la durée selon l’usage. Ne pas remplacer silencieusement les fichiers sur lesquels une autre session travaille.
 
 ## Informations à conserver

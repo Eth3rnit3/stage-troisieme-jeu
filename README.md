@@ -12,19 +12,24 @@ Le stage porte aussi sur le travail de développeur : transformer une idée en f
 
 Le concept, les visuels et les fonctionnalités restent à définir. Aucun jeu n’est préconstruit dans ce dépôt.
 
+## Organisation du dépôt
+
+La documentation est regroupée dans [`doc/`](doc/README.md). `config/` contient les exemples de configuration. Le README, les consignes `AGENTS.md` / `CLAUDE.md` et les fichiers de configuration restent à la racine pour servir de points d’entrée aux outils.
+
 ## Documents et suivi
 
 | Support | Contenu |
 |---|---|
-| [Installation Windows](INSTALLATION-WINDOWS.md) | Configuration du poste et vérifications de fonctionnement. |
-| [Outils](OUTILS.md) | Rôle des outils, workflow Unity/Git et utilisation des assistants IA. |
-| [Connexions MCP](MCP.md) | Unity et Blender dans Claude Code, Blender dans Codex ; tests de connexion. |
-| [Production des assets](ASSETS.md) | Croquis, concepts, génération avec Codex et intégration dans Unity. |
-| [Audio](AUDIO.md) | Clé Gemini, modèles audio et essai local sur Radeon. |
-| [Agenda](AGENDA.md) | Horaires, travail autonome et points techniques. |
-| [Sprint](SPRINT.md) | Objectif de la semaine et règles de validation. |
-| [GitHub](GITHUB.md) | Stories, bugs, commits et suivi du travail. |
-| [Carnet de stage](CARNET.md) | Décisions, difficultés, apprentissages et bilan. |
+| [Installation Windows](doc/INSTALLATION-WINDOWS.md) | Configuration du poste et vérifications de fonctionnement. |
+| [Clean architecture](doc/ARCHITECTURE.md) | Responsabilités, dépendances autorisées et critères de qualité. |
+| [Outils](doc/OUTILS.md) | Rôle des outils, workflow Unity/Git et utilisation des assistants IA. |
+| [Connexions MCP](doc/MCP.md) | Unity et Blender dans Claude Code, Blender dans Codex ; tests de connexion. |
+| [Production des assets](doc/ASSETS.md) | Croquis, concepts, génération avec Codex et intégration dans Unity. |
+| [Audio](doc/AUDIO.md) | Clé Gemini, modèles audio et essai local sur Radeon. |
+| [Agenda](doc/AGENDA.md) | Horaires, travail autonome et points techniques. |
+| [Sprint](doc/SPRINT.md) | Objectif de la semaine et règles de validation. |
+| [GitHub](doc/GITHUB.md) | Stories, bugs, commits et suivi du travail. |
+| [Carnet de stage](doc/CARNET.md) | Décisions, difficultés, apprentissages et bilan. |
 
 [Tableau du projet](https://github.com/users/Eth3rnit3/projects/2) · [Brief de conception](https://github.com/Eth3rnit3/stage-troisieme-jeu/issues/1) · [Agenda de référence](https://chatgpt.com/space/page_7352cd7a78a08191b9436eb08c1346f0)
 
@@ -36,7 +41,7 @@ Le concept, les visuels et les fonctionnalités restent à définir. Aucun jeu n
 
 ## Lancement du projet
 
-**Moteur retenu : Unity.** La version exacte et les outils associés seront confirmés lundi. Le dépôt contient actuellement les supports du stage ; le projet Unity reste à créer.
+**Moteur retenu : Unity.** La version exacte et les outils associés seront confirmés lundi. Le dépôt contient actuellement les supports et la configuration ; le projet Unity sera créé dans `game/` en suivant le [cadre d’architecture](doc/ARCHITECTURE.md).
 
 À compléter après validation de l’environnement :
 

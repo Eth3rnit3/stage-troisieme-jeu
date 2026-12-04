@@ -32,6 +32,10 @@ Une user story exprime un résultat utile au joueur : **« En tant que…, je ve
 
 Claude Code conduit le développement, l’intégration et les tests via Unity MCP et Blender MCP. Codex produit les concepts et les assets à partir des croquis ; Blender MCP permet la production 3D. La génération audio suit [AUDIO.md](AUDIO.md). Les assistants interviennent successivement sur les mêmes fichiers.
 
+## Cadre technique
+
+Le développement suit [ARCHITECTURE.md](ARCHITECTURE.md). Les critères communs de livraison couvrent le respect des responsabilités, les dépendances autorisées, les tests des règles modifiées et la vérification dans Unity. Ils complètent les critères fonctionnels des stories.
+
 ## Cycle de travail
 
 1. Au point de **8 h 30–8 h 45**, sélectionner la priorité et clarifier les éventuelles dépendances.

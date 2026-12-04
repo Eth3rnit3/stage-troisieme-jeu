@@ -24,7 +24,7 @@ La méthode WinGet est documentée par [Astral](https://docs.astral.sh/uv/gettin
 
 ## Claude Code : configuration du dépôt
 
-Le fichier [`.mcp.json`](.mcp.json) fournit deux entrées :
+Le fichier [`.mcp.json`](../.mcp.json) fournit deux entrées :
 
 | Nom | Transport | Connexion |
 |---|---|---|
@@ -67,7 +67,7 @@ La liaison utilise par défaut `localhost:9876`. L’entrée stdio de Claude est
 
 ## Codex : accès à Blender pour les assets
 
-Ajouter le serveur sur le PC Windows avec la commande suivante, ou fusionner [l’exemple TOML](config/codex-mcp.example.toml) avec la configuration existante :
+Ajouter le serveur sur le PC Windows avec la commande suivante, ou fusionner [l’exemple TOML](../config/codex-mcp.example.toml) avec la configuration existante :
 
 ```powershell
 codex mcp add blender -- uvx --python 3.12 mcp-for-blender

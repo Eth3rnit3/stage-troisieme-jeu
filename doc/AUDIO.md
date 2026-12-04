@@ -14,7 +14,7 @@ La documentation Google distingue [la synthèse vocale Gemini](https://ai.google
 
 ## Clé API sur le poste
 
-Copier [`.env.example`](.env.example) vers `.env`, puis renseigner la clé **localement**. `.env` est exclu de Git. Les scripts devront charger ce fichier explicitement ou lire `GEMINI_API_KEY` dans l’environnement ; il n’est pas chargé automatiquement par tous les clients.
+Copier [`.env.example`](../.env.example) vers `.env`, puis renseigner la clé **localement**. `.env` est exclu de Git. Les scripts devront charger ce fichier explicitement ou lire `GEMINI_API_KEY` dans l’environnement ; il n’est pas chargé automatiquement par tous les clients.
 
 Ne pas placer la clé dans un script C#, une scène, un asset Unity, un ticket ou une configuration MCP versionnée. Seuls les fichiers audio et leurs paramètres de production rejoignent le projet.
 

@@ -1,0 +1,98 @@
+# Clean architecture du prototype Unity
+
+Le cadre retenu sépare les règles du jeu, leur orchestration et les détails Unity. Le but est de pouvoir faire évoluer une fonctionnalité et tester ses règles sans dépendre d’une scène complète.
+
+La règle centrale de la clean architecture est la **direction des dépendances** : les détails techniques dépendent du cœur, et le cœur reste indépendant de ces détails. [Principe de référence de Robert C. Martin](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html).
+
+Ce document fixe les conventions du projet. Les fonctionnalités et les classes seront définies après les croquis et les premières stories ; aucun gameplay n’est implémenté ici.
+
+## Responsabilités et dépendances
+
+| Couche | Contenu | Dépendances autorisées |
+|---|---|---|
+| **Domain** | État, valeurs et règles du jeu, en C# pur. | Bibliothèque standard ; aucune autre couche du projet. |
+| **Application** | Cas d’usage qui orchestrent les règles ; interfaces nécessaires à leurs échanges avec l’extérieur. | Domain. |
+| **Presentation** | Entrées joueur, UI, animation et composants Unity qui affichent les résultats ou déclenchent un cas d’usage. | Application et, si nécessaire, les données Domain exposées. |
+| **Infrastructure** | Adaptateurs techniques réellement nécessaires : stockage, audio, horloge ou autres services Unity. | Contrats Application et types Domain. |
+| **Bootstrap** | Création des objets et câblage explicite des dépendances au démarrage. | Les autres couches ; aucune ne dépend de Bootstrap. |
+
+**Domain et Application ne référencent ni `UnityEngine` ni `UnityEditor`.** Aucun `MonoBehaviour`, `GameObject`, `Transform`, `ScriptableObject` ou accès direct à une scène dans ces couches. Les données qui franchissent la frontière restent des types C# simples.
+
+Presentation et Infrastructure peuvent utiliser Unity, mais ne s’appellent pas directement : elles passent par les contrats et résultats d’Application. Bootstrap relie les implémentations aux contrats. Une interface est introduite pour une dépendance externe utile, pas automatiquement pour chaque classe.
+
+## Organisation prévue du dépôt
+
+Les chemins suivants constituent la cible pour la création du projet, pas des dossiers déjà créés :
+
+```text
+README.md                  Point d’entrée
+AGENTS.md / CLAUDE.md       Consignes chargées par les assistants
+doc/                       Documentation et supports du stage
+config/                    Exemples de configuration
+art/                       Sources Blender et autres sources de production
+game/                      Projet Unity, à créer lundi
+  Assets/Game/
+    Domain/
+    Application/
+    Unity/
+      Presentation/
+      Infrastructure/
+      Bootstrap/
+    Tests/
+    Scenes/
+    Prefabs/
+    Art/
+    Audio/
+  Packages/
+  ProjectSettings/
+```
+
+Les sources de production restent dans `art/` ; les exports utilisés par le jeu rejoignent les dossiers appropriés de `game/Assets/Game/`. Les bibliothèques et modèles de génération restent hors du dépôt. Les scènes, prefabs et ressources Unity sont versionnés avec leurs fichiers `.meta`.
+
+## Rendre les frontières vérifiables
+
+À la création du projet Unity, configurer trois assemblies avec des fichiers `.asmdef` :
+
+| Assembly | Dossier | Références du projet | Références moteur |
+|---|---|---|---|
+| `Game.Domain` | `Domain/` | Aucune | Désactivées. |
+| `Game.Application` | `Application/` | `Game.Domain` | Désactivées. |
+| `Game.Unity` | `Unity/` | `Game.Application`, `Game.Domain` | Autorisées. |
+
+Pour les deux premières, activer **No Engine References**. Unity n’ajoute alors pas de références à ses assemblies moteur et éditeur. Les références entre assemblies sont définies explicitement et restent sans cycle. [Documentation Unity](https://docs.unity.com/en-us/engine/6000.0/manual/programming-environment/script-compilation/assembly-definition-files/class-assembly-definition-importer).
+
+Les assemblies de test sont distinctes et référencent les assemblies qu’elles vérifient. Ne pas laisser du code de jeu en dehors de ces assemblies pour contourner les règles. Les trois dossiers sous `Unity/` partagent une assembly : leur séparation reste une règle de revue, sans multiplier les assemblies au démarrage.
+
+## Développer une story de bout en bout
+
+1. Définir le comportement attendu et ses critères d’acceptation.
+2. Identifier la règle dans Domain et l’orchestration éventuelle dans Application. Une story uniquement visuelle peut ne toucher que Presentation ou les assets.
+3. Ajouter les adaptateurs nécessaires et les relier dans Bootstrap.
+4. Tester les règles en C# sans lancer de partie, puis vérifier l’intégration Unity et le comportement en Play.
+5. Relire le diff : responsabilités, dépendances, cas limites et fichiers générés.
+
+Exemple de découpage, uniquement si une future story le demande : une règle de score serait portée par Domain ; le traitement de l’action par Application ; l’affichage par Presentation ; une éventuelle sauvegarde par Infrastructure. Le composant d’affichage ne décide pas lui-même de la règle de score.
+
+## Critères communs de livraison
+
+Avant de demander une validation :
+
+- [ ] Le code est dans la couche correspondant à sa responsabilité.
+- [ ] Domain et Application compilent sans références au moteur ; aucune dépendance circulaire n’est introduite.
+- [ ] Les règles modifiées sont couvertes par des tests ciblés sur leurs comportements et cas limites.
+- [ ] L’intégration concernée est vérifiée dans Unity, avec contrôle de la Console.
+- [ ] Les résultats sont consignés dans le ticket ; une modification structurelle est expliquée ci-dessous.
+
+Ces critères complètent les critères fonctionnels de la story. Ils s’appliquent aux changements concernés, sans imposer de tests de code à une modification purement documentaire ou visuelle.
+
+## Garder une architecture proportionnée
+
+Utiliser des noms explicites, des classes à responsabilité claire et un câblage simple. Éviter les managers globaux qui concentrent règles, UI et accès techniques. Aucun framework d’injection, bus d’événements global ou abstraction générique n’est ajouté sans besoin démontré par une story.
+
+Une nouvelle couche ou dépendance doit résoudre un problème concret du prototype. La clean architecture doit faciliter le développement, les tests et la reprise du code pendant cette semaine.
+
+## Décisions d’architecture
+
+| Date | Décision | Motif et conséquences | Story ou commit |
+|---|---|---|---|
+| … | … | … | … |

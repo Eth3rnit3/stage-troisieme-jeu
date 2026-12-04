@@ -32,6 +32,10 @@ L’étiquette **bloqué** signale un problème à traiter au point technique. R
 
 Après les tests de développement, la story passe en **À valider**. La démonstration et la vérification des critères permettent de la passer en **Accepté**, puis de fermer le ticket. Ces deux opérations restent manuelles.
 
+## Qualité et architecture
+
+Chaque story respecte les [critères communs de livraison](ARCHITECTURE.md#critères-communs-de-livraison). Dans la démarche technique, préciser les couches concernées et la vérification prévue. Les décisions structurelles sont consignées avec le lien du ticket dans le document d’architecture.
+
 ## Commits et synchronisation
 
 Depuis PowerShell, dans le dossier du dépôt sur ton PC Windows :

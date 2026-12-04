@@ -25,7 +25,7 @@ body:
     id: demarche
     attributes:
       label: Démarche technique
-      description: Décompose le développement en étapes vérifiables. Cette partie peut être précisée après création.
+      description: Décompose le développement en étapes vérifiables ; précise les couches concernées selon doc/ARCHITECTURE.md.
       placeholder: |
         - [ ] …
   - type: textarea
@@ -39,4 +39,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        Associe le Project « Stage — prototype Unity », le statut « À faire » et la priorité convenue. Consigne les essais en commentaire. Après les tests, passe en « À valider » ; après validation des critères, passe en « Accepté » et ferme le ticket.
+        Applique aussi les critères communs de livraison de doc/ARCHITECTURE.md (responsabilités, dépendances et tests pertinents). Associe le Project « Stage — prototype Unity », le statut « À faire » et la priorité convenue. Consigne les essais en commentaire. Après les tests, passe en « À valider » ; après validation des critères, passe en « Accepté » et ferme le ticket.

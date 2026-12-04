@@ -61,7 +61,7 @@ Set-Location "$env:USERPROFILE\code\stage-troisieme-jeu"
 - [ ] Sélectionner VS Code dans les préférences Unity **External Tools** et vérifier les paquets d’intégration de l’éditeur si nécessaire.
 - [ ] Vérifier l’ouverture d’un script d’essai depuis Unity, l’assistance C# et la compilation.
 
-Les versions, le chemin du projet d’essai et sa procédure de lancement sont à consigner dans le README. Le jeu et ses visuels seront conçus après cette phase de configuration.
+Les versions, le chemin du projet d’essai et sa procédure de lancement sont à consigner dans le README. Le jeu et ses visuels seront conçus après cette phase de configuration. Le futur projet Unity sera créé dans `game/`, en suivant [ARCHITECTURE.md](ARCHITECTURE.md) pour les dossiers et les assemblies.
 
 ## Blender, assistants et connexions MCP obligatoires
 
