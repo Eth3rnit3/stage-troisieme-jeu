@@ -6,3 +6,22 @@
 .env
 .env.*
 !.env.example
+
+# Environnements et configuration locale des assistants
+.venv/
+.claude/settings.local.json
+
+# Fichiers générés par Unity (projet racine ou sous-dossier)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Bb]uild/
+[Bb]uilds/
+
+# Sauvegardes Blender et poids de modèles IA
+*.blend1
+*.blend2
+*.gguf
+*.safetensors

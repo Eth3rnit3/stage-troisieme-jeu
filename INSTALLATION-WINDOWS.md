@@ -10,7 +10,7 @@ Les versions et les comptes sont confirmés au point de **8 h 30–8 h 45 lundi*
 - [ ] Compte GitHub existant identifié ; invitation au [dépôt privé](https://github.com/Eth3rnit3/stage-troisieme-jeu) acceptée.
 - [ ] Accès au [Project privé](https://github.com/users/Eth3rnit3/projects/2) vérifié séparément.
 - [ ] Version exacte de Unity Editor retenue ; compte et licence Unity vérifiés dans le Hub.
-- [ ] Comptes et accès Codex / Claude Code définis ; premier assistant choisi.
+- [ ] Comptes et accès vérifiés : Claude Code pour le développement, Codex pour les concepts et les assets.
 
 Une erreur 404 sur un dépôt privé peut signaler un problème de compte ou d’autorisation. Vérifie ces accès avant de diagnostiquer Git.
 
@@ -63,14 +63,25 @@ Set-Location "$env:USERPROFILE\code\stage-troisieme-jeu"
 
 Les versions, le chemin du projet d’essai et sa procédure de lancement sont à consigner dans le README. Le jeu et ses visuels seront conçus après cette phase de configuration.
 
-## Assistants de développement
+## Blender, assistants et connexions MCP obligatoires
 
+- [ ] Installer [Blender pour Windows](https://www.blender.org/download/) et vérifier son lancement.
+- [ ] Installer **uv / Python**, le package **MCP for Unity** et l’add-on **MCP for Blender** selon [MCP.md](MCP.md).
 - [ ] Installer et connecter **Codex** en suivant la [documentation Windows](https://developers.openai.com/codex/windows), dans l’application ou en terminal.
 - [ ] Installer et connecter **Claude Code** selon la [documentation officielle](https://code.claude.com/docs/en/overview), avec les instructions Windows PowerShell.
 - [ ] Pour les versions en terminal, vérifier `codex --version` et `claude --version` après réouverture du terminal.
 - [ ] Ouvrir le dépôt comme espace de travail et vérifier l’accès aux fichiers avec une demande d’analyse sans modification.
+- [ ] Dans **Claude Code**, charger le `.mcp.json` du dépôt et vérifier les connexions Unity et Blender.
+- [ ] Dans **Codex**, configurer Blender MCP pour la production des assets.
+- [ ] Effectuer les essais de lecture et de modification dans les fichiers de test décrits dans [MCP.md](MCP.md).
 
-Un numéro de version confirme la présence de la commande, pas l’authentification ni l’accès au projet. Utilise un seul assistant à la fois sur les mêmes fichiers.
+Un numéro de version ou une entrée MCP ne prouve pas une connexion fonctionnelle. Les sessions Claude et Codex restent successives sur une même scène ou un même fichier.
+
+## Audio
+
+- [ ] Récupérer la clé Gemini auprès de David et la configurer localement selon [AUDIO.md](AUDIO.md).
+- [ ] Vérifier l’accès au modèle audio retenu avec un extrait court, sans intégrer la clé au jeu.
+- [ ] Relever Windows et le pilote de la RX 7700 XT 12 Go. L’essai de musique locale est séparé du socle Unity/Blender/MCP et ne doit pas bloquer le démarrage du développement.
 
 ## Validation à 11 h 45
 
@@ -78,7 +89,9 @@ Un numéro de version confirme la présence de la commande, pas l’authentifica
 - [ ] Clone local reconnu sur la branche `main` ; identité Git correcte.
 - [ ] Commit de document et push vérifiés ensemble ; modification visible sur GitHub.
 - [ ] Projet d’essai Unity exécutable et procédure de lancement documentée.
-- [ ] Intégration C# fonctionnelle ; premier échange avec un assistant effectué.
+- [ ] Intégration C# fonctionnelle ; Unity MCP et Blender MCP validés dans Claude Code par des appels réels.
+- [ ] Blender MCP validé dans Codex pour la production des assets.
+- [ ] Accès audio Gemini vérifié ou blocage identifié ; essai local Radeon planifié séparément.
 - [ ] Blocages restants identifiés avec le message exact et les tentatives de résolution.
 
 L’installation et ces vérifications restent à effectuer sur ton PC ; elles n’ont pas été exécutées pendant la préparation des supports.
@@ -91,6 +104,12 @@ L’installation et ces vérifications restent à effectuer sur ton PC ; elles n
 | Identifiant GitHub | … |
 | Chemin local du dépôt | … |
 | Version de Unity Editor | … |
+| Version de Blender | … |
+| Versions des connecteurs MCP / tests de connexion | … |
+| GPU et RAM | Radeon RX 7700 XT 12 Go ; 32 Go DDR4 |
+| CPU | Ryzen 7 5800X |
 | Chemin du projet d’essai | … |
-| Assistant et connexion vérifiée | … |
+| Claude Code : Unity MCP et Blender MCP | … |
+| Codex : Blender MCP et génération d’images | … |
+| Modèle audio et essai réalisé (aucune clé) | … |
 | Blocages restants | … |

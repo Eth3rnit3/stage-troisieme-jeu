@@ -12,14 +12,14 @@ Pause déjeuner : **12 h–14 h**, du lundi au jeudi. Total hebdomadaire hors d�
 
 | Heure | Format | Objectif |
 |---|---|---|
-| 8 h 30–8 h 45 | Ensemble | Échanger sur le métier et le programme. Confirmer la version de Unity et la configuration du poste. |
-| 8 h 45–10 h 30 | Autonomie | Consulter le [guide des outils](OUTILS.md), suivre l’[installation Windows](INSTALLATION-WINDOWS.md) et lancer un projet d’essai Unity. Consigner les blocages. |
+| 8 h 30–8 h 45 | Ensemble | Échanger sur le métier et le programme. Confirmer les versions Unity/Blender, la configuration MCP et la répartition Claude/Codex. |
+| 8 h 45–10 h 30 | Autonomie | Consulter le [guide des outils](OUTILS.md), suivre l’[installation Windows](INSTALLATION-WINDOWS.md) et configurer Unity, Blender et leurs MCP. Vérifier les connexions Claude/Codex dans des projets d’essai. Consigner les blocages. |
 | 10 h 30–10 h 45 | Pause | — |
-| 10 h 45–11 h 45 | Autonomie | Vérifier les outils et documenter la procédure de lancement dans le README. |
-| 11 h 45–12 h | Ensemble | Point technique : valider l’environnement et résoudre les blocages. |
+| 10 h 45–11 h 45 | Autonomie | Terminer les tests MCP Unity/Blender, vérifier l’accès audio Gemini et documenter la configuration dans le README. |
+| 11 h 45–12 h | Ensemble | Point technique : valider Unity/Blender et les appels MCP, résoudre les blocages et prioriser ce qui reste. |
 | 12 h–14 h | Déjeuner | — |
 | 14 h–14 h 30 | Ensemble | Discuter du concept, du public et de l’ambiance du jeu. |
-| 14 h 30–15 h 30 | Autonomie | Produire les premiers visuels : personnage, décor et croquis d’un écran de jeu. |
+| 14 h 30–15 h 30 | Autonomie | Créer les croquis du personnage, du décor et de l’écran ; explorer les concepts et assets avec Codex à partir de cette direction artistique. |
 | 15 h 30–15 h 45 | Pause | — |
 | 15 h 45–16 h 15 | Ensemble | Revue des croquis et choix des premiers éléments à intégrer. |
 | 16 h 15–16 h 45 | Ensemble | Définir l’objectif du sprint à partir des croquis, rédiger les premières stories et sélectionner celle de mardi. |
@@ -59,3 +59,5 @@ Pause déjeuner : **12 h–14 h**, du lundi au jeudi. Total hebdomadaire hors d�
 ## Travail autonome
 
 Le [tableau GitHub](https://github.com/users/Eth3rnit3/projects/2) indique la priorité en cours. En cas de blocage, consigne le résultat attendu, le comportement observé et les tentatives de résolution dans le ticket. Prépare une question précise pour le prochain point ; entre-temps, avance sur un travail indépendant déjà convenu. Les règles du sprint sont dans [SPRINT.md](SPRINT.md).
+
+La configuration Unity/Blender/MCP fait partie du socle à terminer lundi. En cas de retard, prioriser les corrections au point technique sans décaler les horaires. L’évaluation audio locale sur Radeon reste une expérimentation distincte, limitée dans le temps ; la voie API reste disponible selon les accès du compte.

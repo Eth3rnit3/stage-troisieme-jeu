@@ -7,7 +7,7 @@ Le stage porte aussi sur le travail de développeur : transformer une idée en f
 ## Démarrage lundi
 
 - **8 h 30–8 h 45** : échange sur le métier, le déroulement du stage et la configuration à retenir.
-- **Matinée** : préparer ton PC Windows, récupérer le dépôt, configurer Unity et les assistants IA. Vérifier l’environnement au point technique de 11 h 45.
+- **Matinée** : préparer ton PC Windows, récupérer le dépôt, configurer Unity, Blender et leurs serveurs MCP. Connecter Claude Code pour le développement et Codex pour les assets. Vérifier l’environnement au point technique de 11 h 45.
 - **Après-midi** : définir le concept, produire les premiers personnages, un décor et le croquis d’un écran. À partir de ces éléments, fixer l’objectif du sprint et rédiger les premières user stories.
 
 Le concept, les visuels et les fonctionnalités restent à définir. Aucun jeu n’est préconstruit dans ce dépôt.
@@ -18,6 +18,9 @@ Le concept, les visuels et les fonctionnalités restent à définir. Aucun jeu n
 |---|---|
 | [Installation Windows](INSTALLATION-WINDOWS.md) | Configuration du poste et vérifications de fonctionnement. |
 | [Outils](OUTILS.md) | Rôle des outils, workflow Unity/Git et utilisation des assistants IA. |
+| [Connexions MCP](MCP.md) | Unity et Blender dans Claude Code, Blender dans Codex ; tests de connexion. |
+| [Production des assets](ASSETS.md) | Croquis, concepts, génération avec Codex et intégration dans Unity. |
+| [Audio](AUDIO.md) | Clé Gemini, modèles audio et essai local sur Radeon. |
 | [Agenda](AGENDA.md) | Horaires, travail autonome et points techniques. |
 | [Sprint](SPRINT.md) | Objectif de la semaine et règles de validation. |
 | [GitHub](GITHUB.md) | Stories, bugs, commits et suivi du travail. |
@@ -25,13 +28,20 @@ Le concept, les visuels et les fonctionnalités restent à définir. Aucun jeu n
 
 [Tableau du projet](https://github.com/users/Eth3rnit3/projects/2) · [Brief de conception](https://github.com/Eth3rnit3/stage-troisieme-jeu/issues/1) · [Agenda de référence](https://chatgpt.com/space/page_7352cd7a78a08191b9436eb08c1346f0)
 
+## Répartition des outils
+
+- **Claude Code** : sessions principales de développement, intégration et tests avec Unity MCP et Blender MCP.
+- **Codex** : concepts et production des assets, dont la 3D via Blender MCP, à partir de tes croquis.
+- **Audio** : clé Gemini fournie par David ; musique locale à évaluer sur la Radeon RX 7700 XT 12 Go.
+
 ## Lancement du projet
 
 **Moteur retenu : Unity.** La version exacte et les outils associés seront confirmés lundi. Le dépôt contient actuellement les supports du stage ; le projet Unity reste à créer.
 
 À compléter après validation de l’environnement :
 
-- Version de Unity : …
+- Versions de Unity et Blender : …
+- État des MCP Unity et Blender dans Claude, Blender dans Codex : …
 - Dossier du projet et scène de démarrage : …
 - Procédure de lancement ou commande exacte : …
 - Vérification attendue : …

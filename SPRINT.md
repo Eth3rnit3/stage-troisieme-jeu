@@ -28,6 +28,10 @@ Une user story exprime un résultat utile au joueur : **« En tant que…, je ve
 
 À partir des croquis, rédigez trois à cinq stories assez ciblées pour être développées et testées séparément. Si une story est trop large, réduisez son périmètre. Priorités : **indispensable**, **utile ensuite**, **si temps**. L’objectif de mardi est une première expérience jouable ; mercredi est consacré aux ajouts prioritaires.
 
+## Répartition des sessions
+
+Claude Code conduit le développement, l’intégration et les tests via Unity MCP et Blender MCP. Codex produit les concepts et les assets à partir des croquis ; Blender MCP permet la production 3D. La génération audio suit [AUDIO.md](AUDIO.md). Les assistants interviennent successivement sur les mêmes fichiers.
+
 ## Cycle de travail
 
 1. Au point de **8 h 30–8 h 45**, sélectionner la priorité et clarifier les éventuelles dépendances.

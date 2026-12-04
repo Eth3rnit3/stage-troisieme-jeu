@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "unity": {
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    },
+    "blender": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--python",
+        "3.12",
+        "mcp-for-blender"
+      ]
+    }
+  }
+}

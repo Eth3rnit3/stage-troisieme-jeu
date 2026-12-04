@@ -1,0 +1,11 @@
+# Sessions de développement avec Claude Code
+
+Lire AGENTS.md, README.md et SPRINT.md, puis le ticket en cours.
+
+Claude Code est l’assistant principal pour l’implémentation, l’intégration Unity et les tests. Les connexions `unity` et `blender` sont définies dans .mcp.json et expliquées dans MCP.md. Vérifier leur état et l’application ciblée avant une modification. Utiliser les MCP pour inspecter et piloter les éditeurs ouverts.
+
+Codex assure principalement la production des concepts et des assets selon ASSETS.md. Conserver une frontière de travail claire et éviter les modifications concurrentes d’une même scène ou d’un même fichier Blender.
+
+Travailler sur une étape vérifiable de la story. Expliquer les choix, inspecter les différences, attendre la compilation Unity et contrôler la Console. Ne pas annoncer un test Play ou GPU qui n’a pas été exécuté. La validation finale d’une story appartient au stagiaire et à David.
+
+AUDIO.md définit la production audio, la protection de la clé Gemini et le protocole d’évaluation locale sur Radeon RX 7700 XT. Ne pas intégrer une clé API au jeu ou aux fichiers versionnés.

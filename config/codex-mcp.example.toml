@@ -1,0 +1,5 @@
+# Exemple à fusionner avec la configuration MCP de Codex sur le PC Windows.
+# Ne pas remplacer un fichier de configuration existant.
+[mcp_servers.blender]
+command = "uvx"
+args = ["--python", "3.12", "mcp-for-blender"]
