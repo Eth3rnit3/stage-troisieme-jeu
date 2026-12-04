@@ -41,7 +41,7 @@ Le [carnet](CARNET.md) sert à tes apprentissages et à ton bilan. Tu peux y met
 
 ## Sauvegarder ton travail avec Git
 
-Dans le terminal, place-toi dans le dossier du projet. Avec ton père la première fois, regarde les fichiers modifiés :
+Sur ton PC Windows, ouvre PowerShell dans le dossier où tu as cloné le projet (voir la [checklist d’installation](INSTALLATION-WINDOWS.md)). Avec ton père la première fois, regarde les fichiers modifiés :
 
 ```sh
 git status
@@ -62,4 +62,4 @@ Pour cette semaine, vous pouvez travailler sur **main**. Ton père pourra te mon
 
 ## Accès avec ton compte
 
-Le dépôt et le tableau sont privés. Ton père doit inviter ton compte GitHub comme collaborateur du dépôt avec accès en écriture et t’ajouter au Project avec le rôle **Write**. Ce sont deux accès distincts. Il te montrera ensuite comment connecter les outils à ton compte sur le Mac.
+Le dépôt et le tableau sont privés. Ton père doit inviter ton compte GitHub comme collaborateur du dépôt avec accès en écriture et t’ajouter au Project avec le rôle **Write**. Ce sont deux accès distincts. Il te montrera ensuite comment connecter les outils à ton compte sur ton PC Windows.

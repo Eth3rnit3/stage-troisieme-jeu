@@ -12,8 +12,8 @@ Ce planning reprend l’[agenda de référence](https://chatgpt.com/space/page_7
 
 | Heure | Avec qui | Activité |
 |---|---|---|
-| 8 h 30–8 h 45 | Ensemble | Découvrir le métier de développeur et le programme. Choisir les outils avec ton père avant de les installer. |
-| 8 h 45–10 h 30 | Seul | Installer les outils choisis et lancer un projet d’essai. Noter tes questions dans le carnet. |
+| 8 h 30–8 h 45 | Ensemble | Découvrir le métier de développeur et le programme. Confirmer la version de Unity et les outils avec ton père avant toute installation. |
+| 8 h 45–10 h 30 | Seul | Commencer par la prise en main du [guide des outils](OUTILS.md), puis suivre la [checklist Windows](INSTALLATION-WINDOWS.md) sur ton PC et lancer un projet d’essai Unity. Noter tes questions dans le carnet. |
 | 10 h 30–10 h 45 | Pause | Faire une pause. |
 | 10 h 45–11 h 45 | Seul | Poursuivre les essais et noter la procédure de lancement dans le README. |
 | 11 h 45–12 h | Ensemble | Montrer que tu sais relancer le projet et examiner les questions. |
