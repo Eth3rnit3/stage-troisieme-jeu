@@ -10,7 +10,7 @@ Les versions et les comptes sont confirmés au point de **8 h 30–8 h 45 lundi*
 - [ ] Compte GitHub existant identifié ; invitation au [dépôt privé](https://github.com/Eth3rnit3/stage-troisieme-jeu) acceptée.
 - [ ] Accès au [Project privé](https://github.com/users/Eth3rnit3/projects/2) vérifié séparément.
 - [ ] Version exacte de Unity Editor retenue ; compte et licence Unity vérifiés dans le Hub.
-- [ ] Comptes et accès vérifiés : Claude Code pour le développement, Codex pour les concepts et les assets.
+- [ ] Comptes et accès vérifiés : Claude Code pour le développement, Codex pour les concepts, les assets et la formation à l’oral.
 
 Une erreur 404 sur un dépôt privé peut signaler un problème de compte ou d’autorisation. Vérifie ces accès avant de diagnostiquer Git.
 
@@ -77,6 +77,12 @@ Les versions, le chemin du projet d’essai et sa procédure de lancement sont �
 
 Un numéro de version ou une entrée MCP ne prouve pas une connexion fonctionnelle. Les sessions Claude et Codex restent successives sur une même scène ou un même fichier.
 
+## Formation à l’oral
+
+- [ ] Vérifier la disponibilité de la conversation vocale temps réel de Codex sur ce compte et ce PC Windows.
+- [ ] Tester le micro et la sortie audio avec une question sur Git, sans modification du projet.
+- [ ] Garder une conversation de formation dédiée selon [FORMATION.md](FORMATION.md). Si le mode vocal est indisponible, utiliser la même conversation à l’écrit.
+
 ## Audio
 
 - [ ] Récupérer la clé Gemini auprès de David et la configurer localement selon [AUDIO.md](AUDIO.md).
@@ -111,5 +117,6 @@ L’installation et ces vérifications restent à effectuer sur ton PC ; elles n
 | Chemin du projet d’essai | … |
 | Claude Code : Unity MCP et Blender MCP | … |
 | Codex : Blender MCP et génération d’images | … |
+| Codex : conversation vocale de formation | … |
 | Modèle audio et essai réalisé (aucune clé) | … |
 | Blocages restants | … |

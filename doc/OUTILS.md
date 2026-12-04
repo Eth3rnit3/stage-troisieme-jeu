@@ -1,6 +1,6 @@
 # Outils et environnement de développement
 
-La chaîne de travail associe Unity pour le jeu, C# pour les comportements, Git pour l’historique et GitHub pour le suivi du projet. Claude Code conduit les sessions de développement ; Codex prend en charge les concepts et la production des assets. Blender et les serveurs MCP font partie de l’environnement requis.
+La chaîne de travail associe Unity pour le jeu, C# pour les comportements, Git pour l’historique et GitHub pour le suivi du projet. Claude Code conduit les sessions de développement ; Codex prend en charge les concepts, les assets et les échanges de formation à l’oral. Blender et les serveurs MCP font partie de l’environnement requis.
 
 L’environnement sera configuré sur ton PC Windows lundi matin : [procédure d’installation](INSTALLATION-WINDOWS.md).
 
@@ -14,7 +14,7 @@ L’environnement sera configuré sur ton PC Windows lundi matin : [procédure d
 | **Git** | Versionner les fichiers, inspecter les modifications et conserver des étapes identifiables du développement. |
 | **GitHub** | Héberger le dépôt distant et centraliser les stories, les bugs et leur validation. |
 | **Claude Code** | Développement principal, intégration Unity et tests, avec les MCP Unity et Blender. |
-| **Codex** | Concepts et assets, notamment 3D avec Blender MCP, selon la direction artistique et les croquis. |
+| **Codex** | Concepts et assets, notamment 3D avec Blender MCP ; questions-réponses de formation en temps réel dans une conversation dédiée. |
 | **Blender** | Modélisation, matériaux et rendus 3D ; export des assets vers Unity. |
 | **MCP Unity / Blender** | Donner aux assistants des outils pour inspecter et piloter les éditeurs ouverts. |
 | **Gemini / audio local** | Produire les fichiers audio selon le besoin et les modèles accessibles ; voir AUDIO.md. |
@@ -62,11 +62,13 @@ Les commandes principales :
 
 Un nouveau fichier apparaît dans `status` ; son contenu peut être relu après `git add` avec `git diff --cached`. Un commit doit correspondre à une avancée cohérente et expliquer le changement. Les commandes et les règles de suivi sont dans [GITHUB.md](GITHUB.md).
 
-## Claude Code pour le développement, Codex pour les assets
+## Claude Code pour le développement, Codex pour les assets et la formation
 
 **Codex** est l’assistant de programmation d’OpenAI ; **Claude Code** est celui d’Anthropic. Le développement se déroule principalement dans Claude Code avec Unity MCP et Blender MCP. Les concepts et assets sont produits avec Codex, connecté à Blender pour la 3D. Voir [MCP.md](MCP.md) et [ASSETS.md](ASSETS.md). Tous deux peuvent travailler sur les fichiers et lancer des commandes selon leur configuration. Ils ne remplacent ni les décisions de conception ni la validation du résultat dans Unity.
 
-Utilise un seul assistant à la fois sur les mêmes fichiers. Donne-lui le contexte de la story, l’objectif précis et les contraintes. Avant une modification, vérifie l’état Git pour pouvoir distinguer ton travail de ses changements. Après son intervention, inspecte le diff et teste le comportement obtenu.
+Une [conversation de formation à l’oral](FORMATION.md) peut rester ouverte dans Codex pendant que le développement se poursuit dans Claude Code. Elle sert à expliquer et discuter, sans modifier le projet. Fournis le contexte utile : l’historique de Claude n’est pas automatiquement partagé avec Codex.
+
+Utilise un seul assistant à la fois pour modifier les mêmes fichiers. Donne-lui le contexte de la story, l’objectif précis et les contraintes. Avant une modification, vérifie l’état Git pour pouvoir distinguer ton travail de ses changements. Après son intervention, inspecte le diff et teste le comportement obtenu.
 
 Exemples de demandes :
 

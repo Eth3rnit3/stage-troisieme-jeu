@@ -22,6 +22,7 @@ La documentation est regroupée dans [`doc/`](doc/README.md). `config/` contient
 |---|---|
 | [Installation Windows](doc/INSTALLATION-WINDOWS.md) | Configuration du poste et vérifications de fonctionnement. |
 | [Clean architecture](doc/ARCHITECTURE.md) | Responsabilités, dépendances autorisées et critères de qualité. |
+| [Formation à l’oral](doc/FORMATION.md) | Échanges avec Codex sur Git, Unity, C# et l’architecture, en parallèle du développement. |
 | [Outils](doc/OUTILS.md) | Rôle des outils, workflow Unity/Git et utilisation des assistants IA. |
 | [Connexions MCP](doc/MCP.md) | Unity et Blender dans Claude Code, Blender dans Codex ; tests de connexion. |
 | [Production des assets](doc/ASSETS.md) | Croquis, concepts, génération avec Codex et intégration dans Unity. |
@@ -36,7 +37,7 @@ La documentation est regroupée dans [`doc/`](doc/README.md). `config/` contient
 ## Répartition des outils
 
 - **Claude Code** : sessions principales de développement, intégration et tests avec Unity MCP et Blender MCP.
-- **Codex** : concepts et production des assets, dont la 3D via Blender MCP, à partir de tes croquis.
+- **Codex** : concepts et production des assets, dont la 3D via Blender MCP, à partir de tes croquis ; formation en questions-réponses à l’oral dans une conversation dédiée.
 - **Audio** : clé Gemini fournie par David ; musique locale à évaluer sur la Radeon RX 7700 XT 12 Go.
 
 ## Lancement du projet

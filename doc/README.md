@@ -4,6 +4,7 @@
 
 - [Installation Windows](INSTALLATION-WINDOWS.md)
 - [Outils de développement](OUTILS.md)
+- [Formation avec Codex à l’oral](FORMATION.md)
 - [Configuration et vérification des MCP](MCP.md)
 - [Clean architecture Unity](ARCHITECTURE.md)
 

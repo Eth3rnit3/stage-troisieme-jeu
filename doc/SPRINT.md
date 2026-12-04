@@ -30,7 +30,7 @@ Une user story exprime un résultat utile au joueur : **« En tant que…, je ve
 
 ## Répartition des sessions
 
-Claude Code conduit le développement, l’intégration et les tests via Unity MCP et Blender MCP. Codex produit les concepts et les assets à partir des croquis ; Blender MCP permet la production 3D. La génération audio suit [AUDIO.md](AUDIO.md). Les assistants interviennent successivement sur les mêmes fichiers.
+Claude Code conduit le développement, l’intégration et les tests via Unity MCP et Blender MCP. Codex produit les concepts et les assets à partir des croquis ; Blender MCP permet la production 3D. La génération audio suit [AUDIO.md](AUDIO.md). Les assistants interviennent successivement pour modifier les mêmes fichiers. Une [conversation de formation à l’oral avec Codex](FORMATION.md), sans écriture sur le projet, peut rester ouverte en parallèle du développement Claude.
 
 ## Cadre technique
 
