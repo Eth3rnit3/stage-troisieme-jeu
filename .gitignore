@@ -1,0 +1,8 @@
+# Fichiers locaux macOS
+.DS_Store
+.AppleDouble
+
+# Secrets locaux
+.env
+.env.*
+!.env.example

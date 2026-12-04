@@ -1,0 +1,42 @@
+name: User story — besoin du joueur
+description: Décris une petite expérience utile au joueur, puis comment tu la vérifieras.
+title: "[Story] "
+labels: ["user story"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Pour qui, quoi et pourquoi ?
+      description: Écris cette story après tes croquis. Décris le besoin du joueur avant de choisir la technique.
+      placeholder: "En tant que …, je veux …, pour …"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptation
+    attributes:
+      label: On acceptera cette story si…
+      description: Deux ou trois critères concrets que tu pourras montrer pendant une partie. À convenir avec ton père avant de commencer.
+      placeholder: |
+        - [ ] …
+        - [ ] …
+    validations:
+      required: true
+  - type: textarea
+    id: demarche
+    attributes:
+      label: Comment je compte m’y prendre
+      description: Découpe le travail en quelques petites étapes. Tu peux préciser ce champ après avoir créé la story.
+      placeholder: |
+        - [ ] …
+  - type: textarea
+    id: test
+    attributes:
+      label: Comment je vais le tester
+      description: Indique les actions du testeur et le résultat attendu.
+      placeholder: "Quand le testeur …, il doit voir / pouvoir …"
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Après création : ajoute cette story au Project « Mon jeu — semaine de stage », choisis « À faire » et une priorité avec ton père. Garde tes essais et tes questions en commentaire. Passe à « À tester avec papa » après tes propres tests ; « Accepté » et fermeture après validation ensemble.
