@@ -1,5 +1,5 @@
 name: Bug — résultat inattendu
-description: Garde une observation précise pour pouvoir reproduire et corriger le problème.
+description: Documenter un écart reproductible entre le comportement attendu et observé.
 title: "[Bug] "
 labels: ["bug"]
 body:
@@ -7,11 +7,11 @@ body:
     id: story
     attributes:
       label: Story concernée
-      placeholder: "#numéro, si tu la connais"
+      placeholder: "#numéro de la story"
   - type: textarea
     id: reproduire
     attributes:
-      label: Comment reproduire le problème ?
+      label: Étapes de reproduction
       placeholder: |
         1. Je lance…
         2. Je fais…
@@ -20,21 +20,21 @@ body:
   - type: textarea
     id: attendu
     attributes:
-      label: Ce qui devrait se passer
+      label: Résultat attendu
     validations:
       required: true
   - type: textarea
     id: observe
     attributes:
-      label: Ce qui se passe vraiment
-      description: Recopie le message d’erreur exact ou ajoute une capture si cela aide.
+      label: Résultat observé
+      description: Inclure le message d’erreur exact et une capture si nécessaire.
     validations:
       required: true
   - type: textarea
     id: essais
     attributes:
-      label: Mes essais et mes questions
+      label: Diagnostic et tentatives de résolution
   - type: markdown
     attributes:
       value: |
-        Ajoute ce bug au Project et choisis sa priorité avec ton père. Après correction, refais les étapes ci-dessus et note le résultat en commentaire avant validation ensemble.
+        Associe ce bug au Project et définis sa priorité au point technique. Après correction, rejoue le scénario et consigne le résultat avant validation.

@@ -1,61 +1,61 @@
-# Agenda de ta semaine
+# Agenda de la semaine
 
-Du lundi au jeudi : **8 h 30–12 h et 14 h–17 h**. Vendredi : **8 h 30–11 h**.
+**Lundi à jeudi : 8 h 30–12 h et 14 h–17 h. Vendredi : 8 h 30–11 h.**
 
-**Point ensemble chaque jour : 8 h 30–8 h 45.** Ton père est en réunion de 9 h à 9 h 30 : garde tes questions pour le prochain point prévu.
+Point quotidien : **8 h 30–8 h 45**. David est en réunion de 9 h à 9 h 30 ; les questions non urgentes sont traitées aux points prévus.
 
-La pause déjeuner dure **deux heures, de 12 h à 14 h**, du lundi au jeudi. Cela fait **28 h 30 sur la semaine hors déjeuner**, petites pauses incluses : 6 h 30 par jour du lundi au jeudi et 2 h 30 vendredi. Les activités représentent 26 h 30 après déduction des deux pauses de 15 minutes chaque jour du lundi au jeudi.
+Pause déjeuner : **12 h–14 h**, du lundi au jeudi. Total hebdomadaire hors déjeuner : **28 h 30**, pauses de journée incluses, soit 6 h 30 par jour du lundi au jeudi et 2 h 30 vendredi. Hors pauses de journée, les activités représentent 26 h 30.
 
-Ce planning reprend l’[agenda de référence](https://chatgpt.com/space/page_7352cd7a78a08191b9436eb08c1346f0). Tu peux ajouter tes notes ici.
+[Agenda de référence](https://chatgpt.com/space/page_7352cd7a78a08191b9436eb08c1346f0)
 
-## Lundi — découvrir, essayer, imaginer
+## Lundi — environnement et conception
 
-| Heure | Avec qui | Activité |
+| Heure | Format | Objectif |
 |---|---|---|
-| 8 h 30–8 h 45 | Ensemble | Découvrir le métier de développeur et le programme. Confirmer la version de Unity et les outils avec ton père avant toute installation. |
-| 8 h 45–10 h 30 | Seul | Commencer par la prise en main du [guide des outils](OUTILS.md), puis suivre la [checklist Windows](INSTALLATION-WINDOWS.md) sur ton PC et lancer un projet d’essai Unity. Noter tes questions dans le carnet. |
-| 10 h 30–10 h 45 | Pause | Faire une pause. |
-| 10 h 45–11 h 45 | Seul | Poursuivre les essais et noter la procédure de lancement dans le README. |
-| 11 h 45–12 h | Ensemble | Montrer que tu sais relancer le projet et examiner les questions. |
-| 12 h–14 h | Pause déjeuner | Deux heures de pause. |
-| 14 h–14 h 30 | Ensemble | Choisir le principe du jeu et son ambiance. |
-| 14 h 30–15 h 30 | Seul | Dessiner un personnage de la classe, un décor et le croquis d’un écran de jeu. |
-| 15 h 30–15 h 45 | Pause | Faire une pause. |
-| 15 h 45–16 h 15 | Ensemble | Regarder tes dessins et choisir les premiers visuels à intégrer. |
-| 16 h 15–16 h 45 | Ensemble | À partir des croquis, choisir l’objectif du sprint pour vendredi. Écrire les premières user stories et choisir celle de mardi dans le tableau GitHub. |
-| 16 h 45–17 h | Seul | Remplir ton carnet et noter par quoi reprendre mardi. |
+| 8 h 30–8 h 45 | Ensemble | Échanger sur le métier et le programme. Confirmer la version de Unity et la configuration du poste. |
+| 8 h 45–10 h 30 | Autonomie | Consulter le [guide des outils](OUTILS.md), suivre l’[installation Windows](INSTALLATION-WINDOWS.md) et lancer un projet d’essai Unity. Consigner les blocages. |
+| 10 h 30–10 h 45 | Pause | — |
+| 10 h 45–11 h 45 | Autonomie | Vérifier les outils et documenter la procédure de lancement dans le README. |
+| 11 h 45–12 h | Ensemble | Point technique : valider l’environnement et résoudre les blocages. |
+| 12 h–14 h | Déjeuner | — |
+| 14 h–14 h 30 | Ensemble | Discuter du concept, du public et de l’ambiance du jeu. |
+| 14 h 30–15 h 30 | Autonomie | Produire les premiers visuels : personnage, décor et croquis d’un écran de jeu. |
+| 15 h 30–15 h 45 | Pause | — |
+| 15 h 45–16 h 15 | Ensemble | Revue des croquis et choix des premiers éléments à intégrer. |
+| 16 h 15–16 h 45 | Ensemble | Définir l’objectif du sprint à partir des croquis, rédiger les premières stories et sélectionner celle de mardi. |
+| 16 h 45–17 h | Autonomie | Mettre à jour le carnet et noter le point de reprise. |
 
-## Mardi à jeudi — réaliser, tester, ajuster
+## Mardi à jeudi — développement et tests
 
-- **Mardi** : viser une première version jouable.
-- **Mercredi** : ajouter les personnages et les fonctionnalités prioritaires choisies ensemble.
-- **Jeudi** : faire tester le jeu, corriger les problèmes et préparer ta démo.
+- **Mardi** : obtenir une première version jouable.
+- **Mercredi** : intégrer les personnages et les fonctionnalités prioritaires.
+- **Jeudi** : organiser un test utilisateur, corriger les problèmes et préparer la démo.
 
-| Heure | Avec qui | Activité |
+| Heure | Format | Objectif |
 |---|---|---|
-| 8 h 30–8 h 45 | Ensemble | Choisir ta priorité du jour. |
-| 8 h 45–10 h 30 | Seul | Avancer sur ta tâche, puis tester le résultat. |
-| 10 h 30–10 h 45 | Pause | Faire une pause. |
-| 10 h 45–11 h 45 | Seul | Continuer et noter tes questions pour le point. |
-| 11 h 45–12 h | Ensemble | Examiner tes questions et débloquer la suite. |
-| 12 h–14 h | Pause déjeuner | Deux heures de pause. |
-| 14 h–15 h 15 | Seul | Poursuivre la réalisation, tester et mettre à jour tes tâches. |
-| 15 h 15–15 h 30 | Pause | Faire une pause. |
-| 15 h 30–16 h 30 | Seul | Continuer selon ta priorité ; jeudi, faire tester et corriger. |
-| 16 h 30–16 h 45 | Ensemble | Montrer ce qui fonctionne et recueillir un retour. |
-| 16 h 45–17 h | Seul | Remplir ton carnet et noter la prochaine étape. |
+| 8 h 30–8 h 45 | Ensemble | Définir la priorité du jour et traiter les dépendances. |
+| 8 h 45–10 h 30 | Autonomie | Développer la story en cours et tester le comportement obtenu. |
+| 10 h 30–10 h 45 | Pause | — |
+| 10 h 45–11 h 45 | Autonomie | Poursuivre le développement ; préparer les questions du point technique. |
+| 11 h 45–12 h | Ensemble | Examiner les problèmes et décider de la suite. |
+| 12 h–14 h | Déjeuner | — |
+| 14 h–15 h 15 | Autonomie | Développer, tester et mettre à jour les tickets. |
+| 15 h 15–15 h 30 | Pause | — |
+| 15 h 30–16 h 30 | Autonomie | Poursuivre selon la priorité du jour ; jeudi, exploiter les retours du test utilisateur. |
+| 16 h 30–16 h 45 | Ensemble | Démonstration des avancées et validation des critères d’acceptation. |
+| 16 h 45–17 h | Autonomie | Mettre à jour le carnet et préparer la reprise. |
 
-## Vendredi — montrer et prendre du recul
+## Vendredi — revue et rétrospective
 
-| Heure | Avec qui | Activité |
+| Heure | Format | Objectif |
 |---|---|---|
-| 8 h 30–8 h 45 | Ensemble | Choisir les dernières vérifications et préparer la revue. |
-| 8 h 45–9 h 30 | Seul | Faire les dernières vérifications et préparer le lancement. |
-| 9 h 30–10 h | Ensemble | Revue de sprint : présenter ton jeu, montrer tes croquis et regarder ton père essayer une partie. Comparer le résultat à votre objectif. |
-| 10 h–10 h 20 | Ensemble | Rétrospective : quelle façon de travailler garderais-tu ? Que changerais-tu ? |
-| 10 h 20–10 h 45 | Seul | Sauvegarder le projet et rédiger ton bilan dans le carnet. |
-| 10 h 45–11 h | Ensemble | Conclure la semaine. |
+| 8 h 30–8 h 45 | Ensemble | Définir les dernières vérifications et le déroulé de la revue. |
+| 8 h 45–9 h 30 | Autonomie | Effectuer les vérifications et préparer le lancement de la démo. |
+| 9 h 30–10 h | Ensemble | Revue de sprint : présenter le prototype, faire tester une partie à David et comparer le résultat à l’objectif. |
+| 10 h–10 h 20 | Ensemble | Rétrospective : analyser la méthode de travail et les ajustements possibles. |
+| 10 h 20–10 h 45 | Autonomie | Finaliser la sauvegarde et le bilan personnel. |
+| 10 h 45–11 h | Ensemble | Bilan de la semaine. |
 
-## Pendant les moments seul
+## Travail autonome
 
-Retrouve ta priorité sur le [tableau GitHub](https://github.com/users/Eth3rnit3/projects/2), selon les règles du [sprint](SPRINT.md). Note tes questions dans le [carnet](CARNET.md) avec tes essais et le message d’erreur exact, s’il y en a un. Si une tâche est bloquée, avance sur une autre tâche possible en attendant le prochain rendez-vous indiqué ci-dessus.
+Le [tableau GitHub](https://github.com/users/Eth3rnit3/projects/2) indique la priorité en cours. En cas de blocage, consigne le résultat attendu, le comportement observé et les tentatives de résolution dans le ticket. Prépare une question précise pour le prochain point ; entre-temps, avance sur un travail indépendant déjà convenu. Les règles du sprint sont dans [SPRINT.md](SPRINT.md).

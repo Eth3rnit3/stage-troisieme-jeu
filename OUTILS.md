@@ -1,134 +1,86 @@
-# Tes outils pour créer le jeu
+# Outils et environnement de développement
 
-Commence par le tableau ci-dessous. Reviens ensuite à la partie dont tu as besoin : tu n’as pas à tout retenir lundi matin.
+La chaîne de travail associe Unity pour le jeu, C# pour les comportements, Git pour l’historique et GitHub pour le suivi du projet. Codex et Claude Code interviennent comme assistants de développement.
 
-## Quel outil pour quoi faire ?
+L’environnement sera configuré sur ton PC Windows lundi matin : [procédure d’installation](INSTALLATION-WINDOWS.md).
 
-| Outil | À quoi il te sert | Quand tu l’ouvres |
-|---|---|---|
-| **Unity Hub** | Retrouver tes projets et gérer les versions de Unity. | Pour ouvrir le projet avec la version choisie avec ton père. |
-| **Unity Editor** | Assembler les scènes, placer les personnages et tester le jeu. | Pour construire le jeu et essayer une partie. |
-| **C# et l’éditeur de code** | C# est le langage des scripts ; l’éditeur sert à les écrire et les lire. | Pour donner un comportement à un objet. Vous utiliserez VS Code sur ton ordinateur Windows. |
-| **Git** | Garder des étapes de ton travail et comparer les changements. | Pour regarder ce qui a changé et créer une sauvegarde dans l’historique. |
-| **GitHub** | Conserver le dépôt en ligne et discuter des stories et des tests avec ton père. | Pour choisir ta story, noter tes essais et partager tes avancées. |
-| **Codex** | Un assistant de programmation d’OpenAI qui peut lire les fichiers, expliquer, modifier du code et lancer des commandes selon ses accès. | Pour comprendre un passage, préparer une petite modification ou chercher une erreur. |
-| **Claude Code** | Un assistant de programmation d’Anthropic qui peut lui aussi lire et modifier les fichiers et lancer des commandes selon ses accès. | Pour les mêmes types d’aide ; choisissez lequel utiliser pour la tâche. |
-| **Terminal** | Donner des instructions écrites à l’ordinateur. | Pour les commandes Git ou lancer un assistant en ligne de commande. |
-| **Papier ou outil de dessin** | Inventer tes personnages, ton décor et le croquis d’un écran. | Lundi après-midi, avant de définir les stories du jeu. |
-| **Navigateur** | Ouvrir GitHub et la documentation. | Pour ton tableau, les ressources et les explications des outils. |
+## Rôle des outils
 
-Tu travailleras sur ton **ordinateur personnel sous Windows**. Commence par la [checklist d’installation Windows](INSTALLATION-WINDOWS.md). Le dossier du projet sera celui où tu auras cloné le dépôt, par exemple `C:\Users\ton-compte\code\stage-troisieme-jeu`. Un fichier **Markdown** (`.md`), comme ce guide, est du texte que tu peux modifier dans l’éditeur de code et lire sur GitHub.
-
-## Unity : construire et essayer
-
-**Unity Hub ouvre le projet ; Unity Editor te permet de travailler dedans.** La version de Unity est à confirmer avec ton père lundi. L’installation se fera sur ton PC ; les outils présents sur le Mac de ton père ne sont pas installés sur ton ordinateur.
-
-Dans Unity, tu rencontreras ces mots :
-
-| Mot ou fenêtre | Ce que cela veut dire |
+| Outil | Fonction dans le projet |
 |---|---|
-| **Scene** | Un espace où tu organises les éléments du jeu. |
-| **GameObject** | Un objet dans une scène. |
-| **Component** | Une partie qui donne des propriétés ou un comportement à un objet. |
-| **Script C#** | Un fichier de code qui décrit une logique ou un comportement. |
-| **Asset** | Une ressource du projet : image, son, scène ou script, par exemple. |
-| **Hierarchy** | La liste des objets de la scène ouverte. |
-| **Inspector** | Les propriétés et composants de l’objet sélectionné. |
-| **Project** | Les ressources du projet. |
-| **Scene / Game** | La vue de travail et la vue du jeu pendant le test. |
-| **Console** | Les messages, avertissements et erreurs qui aident à comprendre un problème. |
+| **Unity Hub** | Gérer les installations de Unity Editor et ouvrir les projets avec la version correspondante. |
+| **Unity Editor** | Composer les scènes, intégrer les ressources, configurer les objets et exécuter le jeu en mode Play. |
+| **C# et VS Code** | Implémenter les comportements du jeu dans des scripts, naviguer dans le code et diagnostiquer les erreurs. |
+| **Git** | Versionner les fichiers, inspecter les modifications et conserver des étapes identifiables du développement. |
+| **GitHub** | Héberger le dépôt distant et centraliser les stories, les bugs et leur validation. |
+| **Codex / Claude Code** | Analyser le projet, expliquer du code, proposer ou réaliser des modifications et exécuter des commandes selon les accès configurés. |
+| **PowerShell** | Exécuter les commandes Git et les outils en ligne de commande sur Windows. |
+| **Outil de dessin ou papier** | Concevoir les personnages, le décor et l’écran de jeu avant la planification du sprint. |
 
-Ton premier objectif lundi matin : ouvrir un **projet d’essai**, repérer ces fenêtres, démarrer puis arrêter le mode **Play**, et savoir refaire le lancement seul à 11 h 45. Note la procédure exacte dans le [README](README.md). Ton jeu et ses premiers visuels viendront après tes croquis.
+Les documents du dépôt sont en Markdown (`.md`), lisible dans VS Code et sur GitHub. Le tableau suit les tickets ; le carnet conserve les apprentissages et les décisions.
 
-Avant un test, sauvegarde ton travail. Le mode Play sert à essayer : les changements faits sur les objets de la scène pendant ce mode sont généralement temporaires. Arrête Play avant de reprendre les modifications que tu veux conserver. Un jeu qui démarre doit encore être testé : réalise les actions prévues et compare le résultat aux critères de ta story.
+## Repères Unity
 
-Quand un script change, Unity doit le compiler : transformer le code en une forme qu’il peut exécuter. Si la Console signale une erreur, lis d’abord la première erreur et relève le fichier et la ligne concernés.
+Unity Hub gère les versions et les projets ; Unity Editor constitue l’environnement de création et d’exécution. La version exacte de l’éditeur sera confirmée lundi et consignée dans le README.
 
-## Git et GitHub : garder et partager ton travail
+| Notion | Rôle |
+|---|---|
+| **Scene** | Ensemble d’objets et de paramètres qui composent un espace du jeu. |
+| **GameObject** | Objet d’une scène, configuré par ses composants. |
+| **Component** | Propriétés ou comportement attachés à un GameObject. Un script peut définir un composant. |
+| **Asset** | Ressource du projet : image, son, scène ou script, par exemple. |
+| **Hierarchy / Inspector** | Organisation des objets de la scène et configuration de l’objet sélectionné. |
+| **Project** | Ressources disponibles dans le projet. |
+| **Scene / Game** | Vue d’édition et rendu du jeu pendant l’exécution. |
+| **Console** | Messages, avertissements et erreurs de compilation ou d’exécution. |
 
-**Git garde un historique sur le Mac. GitHub héberge une copie du dépôt en ligne et vos échanges.** Un commit peut être créé sans connexion ; il faut ensuite un push pour l’envoyer sur GitHub.
+Le mode **Play** permet de vérifier rapidement un comportement. Les modifications apportées aux objets de la scène pendant ce mode sont généralement temporaires : arrête l’exécution avant de reprendre les changements à conserver. Sauvegarde scènes et ressources avant de créer un commit.
 
-La routine comporte plusieurs gestes :
+Après une modification C#, laisse Unity terminer la compilation. En cas d’erreur, commence par la première erreur de Console et relève le fichier, la ligne et le contexte. Un lancement réussi ne valide pas à lui seul une fonctionnalité : il faut exécuter le scénario prévu dans la story.
 
-1. **Sauvegarder le fichier** : ton changement est écrit sur le disque.
-2. **Tester** : tu vérifies son effet dans Unity ou tu relis un document.
-3. **Regarder les différences** : tu sais quels fichiers ont changé et pourquoi.
-4. **Créer un commit** : tu gardes une étape nommée dans l’historique local.
-5. **Faire un push** : tu envoies les commits sur GitHub.
+Les ressources et leurs fichiers **`.meta`** doivent être versionnés ensemble : ces fichiers portent les identifiants utilisés par Unity. Les caches générés, notamment `Library`, seront exclus avec un `.gitignore` adapté avant le premier commit du projet Unity.
 
-Un commit ne prouve pas qu’une story est réussie : pour l’accepter, vous vérifiez ses critères ensemble.
+## Git : du fichier modifié au dépôt distant
 
-Dans le terminal, ces commandes te permettent d’observer le dépôt sans modifier tes fichiers :
+Enregistrer un fichier écrit son contenu sur le disque. Un **commit** conserve une version des fichiers sélectionnés dans l’historique local. Un **push** envoie les commits au dépôt distant sur GitHub. Git peut fonctionner hors connexion ; les échanges avec GitHub nécessitent le réseau.
 
-```powershell
-Get-Location
-git status
-git diff
-git log -3 --oneline
-```
+Les commandes principales :
 
-`Get-Location` montre le dossier courant, `status` l’état des fichiers, `diff` les changements des fichiers déjà suivis qui ne sont pas encore ajoutés au prochain commit, et `log` les derniers commits. Un nouveau fichier apparaît dans `status` ; ouvre-le pour le relire.
+| Commande | Utilisation |
+|---|---|
+| `git status` | État du dépôt : fichiers modifiés, nouveaux ou préparés pour le commit. |
+| `git diff` | Différences des fichiers suivis qui ne sont pas encore préparées pour le commit. |
+| `git add` | Sélection des modifications à inclure dans le prochain commit. |
+| `git diff --cached` | Relecture des modifications sélectionnées. |
+| `git commit` | Création d’une étape de l’historique avec un message explicite. |
+| `git push` | Envoi des commits au dépôt distant. |
+| `git log -3 --oneline` | Résumé des trois derniers commits. |
 
-Le [mode d’emploi GitHub](GITHUB.md) explique ensuite `git add`, `git commit` et `git push`. Pour la première sauvegarde, fais ces gestes avec ton père. Une **branche** est une ligne de travail dans l’historique ; vous commencez sur celle nommée `main`.
+Un nouveau fichier apparaît dans `status` ; son contenu peut être relu après `git add` avec `git diff --cached`. Un commit doit correspondre à une avancée cohérente et expliquer le changement. Les commandes et les règles de suivi sont dans [GITHUB.md](GITHUB.md).
 
-Quand le projet Unity sera créé, les fichiers de travail et leurs fichiers `.meta` devront être suivis ensemble : Unity utilise ces derniers pour identifier les ressources. Les caches générés, comme `Library`, seront exclus avec un `.gitignore` adapté avant le premier commit du projet Unity. Ton père t’aidera à vérifier cette configuration.
+## Codex et Claude Code
 
-## GitHub : savoir quoi faire ensuite
+**Codex** est l’assistant de programmation d’OpenAI ; **Claude Code** est celui d’Anthropic. Tous deux peuvent travailler sur les fichiers du projet et lancer des commandes, selon leur configuration. Ils ne remplacent ni les décisions de conception ni la validation du résultat dans Unity.
 
-- Une **user story** décrit un besoin du joueur : « En tant que…, je veux…, pour… ».
-- Les **critères d’acceptation** disent ce que vous pourrez observer pour considérer ce besoin satisfait.
-- Le **Project** est le tableau où tu déplaces la story selon son avancement.
-- Un **bug** est un écart entre le résultat attendu et le résultat observé.
+Utilise un seul assistant à la fois sur les mêmes fichiers. Donne-lui le contexte de la story, l’objectif précis et les contraintes. Avant une modification, vérifie l’état Git pour pouvoir distinguer ton travail de ses changements. Après son intervention, inspecte le diff et teste le comportement obtenu.
 
-Commence ta journée par le point de **8 h 30 à 8 h 45**. Choisis une seule story avec ton père, puis avance et garde tes essais en commentaire. Les règles des colonnes sont dans [SPRINT.md](SPRINT.md).
+Exemples de demandes :
 
-[Lien vers ton tableau](https://github.com/users/Eth3rnit3/projects/2) · [Créer une story ou un bug](https://github.com/Eth3rnit3/stage-troisieme-jeu/issues/new/choose)
+> Analyse la structure du dépôt et les outils utilisés. Identifie les fichiers utiles pour la story #… et explique leur rôle. Ne modifie rien.
 
-## Codex et Claude Code : apprendre avec un assistant
+> Voici le comportement attendu, le résultat observé et les essais déjà effectués : … Propose une hypothèse et un test permettant de la confirmer avant de modifier le code.
 
-Ces outils peuvent agir sur les fichiers du projet. Ils peuvent aussi se tromper ou proposer une solution trop compliquée. **Tu choisis ce que tu veux obtenir et tu vérifies ce qu’ils ont fait.**
+> Pour cette étape de la story #…, propose une modification ciblée. Explique les fichiers concernés, les choix techniques et les vérifications à effectuer dans Unity.
 
-Pour démarrer, utilise un seul assistant à la fois sur les mêmes fichiers. Choisissez avec ton père l’outil et ses accès. Codex peut s’utiliser dans l’application ou en ligne de commande ; Claude Code peut aussi être utilisé depuis le terminal. Sur ton PC, il faudra les installer et vérifier les connexions avec ton père. Pour un assistant en terminal, place-toi dans le dossier du projet avant de le lancer. La [checklist Windows](INSTALLATION-WINDOWS.md) te guide.
+Si une solution est difficile à comprendre, demande une explication ou une alternative plus simple avant de l’intégrer. Tu dois pouvoir justifier le changement et son effet. Quand un assistant annonce avoir testé, vérifie le test exécuté et le résultat observé ; un test de code ne prouve pas nécessairement que l’expérience de jeu fonctionne.
 
-Pour une première demande, essaie :
+Le concept et les premiers visuels seront réalisés lundi après-midi. L’usage des assistants doit servir le développement et l’apprentissage, en conservant la maîtrise des choix et du code livré.
 
-> Je découvre ce projet pendant mon stage de troisième. Explique-moi les fichiers présents et leur rôle. Ne modifie rien. Pose-moi ensuite deux questions pour vérifier que j’ai compris.
+## Documentation officielle
 
-Quand tu bloques sur du code :
+Les détails d’interface dépendent des versions : consulte la documentation correspondant à l’installation retenue.
 
-> Je travaille sur la story #… Je cherche à obtenir… Voici ce que j’ai essayé et le message exact… Explique-moi une cause possible et propose un petit test pour la vérifier. Commence par un indice ; laisse-moi essayer.
-
-Pour une modification précise :
-
-> Je veux réaliser cette petite étape de la story #… Propose d’abord les fichiers à changer et explique pourquoi. Après la modification, explique les différences et comment je peux les tester dans Unity.
-
-Avant de demander une modification, vérifie que tu sais retrouver ton dernier commit et les changements encore en cours. Après l’aide de l’assistant :
-
-1. Lis les fichiers changés et demande une explication des passages que tu ne comprends pas.
-2. Reformule avec tes mots ce que la modification doit faire.
-3. Fais toi-même le test dans Unity et note le résultat dans la story.
-4. Crée un commit lorsque tu peux expliquer ton avancée.
-
-Si l’assistant annonce « testé », demande **quel test il a exécuté et quel résultat il a observé**. S’il n’a pas lancé Unity, vérifie le comportement du jeu toi-même. Tes personnages, tes croquis et les décisions sur ton jeu restent tes créations.
-
-## Ta première prise en main lundi
-
-À faire après le point du matin, au début du créneau autonome. Prends environ 15 minutes pour ces repères, puis passe à l’installation ou au projet d’essai avec les outils convenus.
-
-- [ ] Ouvre ce guide et retrouve le dossier du projet dans l’éditeur.
-- [ ] Ouvre le dépôt et le tableau GitHub ; retrouve le brief de lundi.
-- [ ] Dans le terminal, lance `Get-Location` et `git status` ; explique ce que tu vois.
-- [ ] Demande à un assistant d’expliquer les fichiers, sans les modifier.
-- [ ] Note dans ton carnet un outil que tu comprends mieux et une question pour 11 h 45.
-
-À la fin de la matinée, tu dois pouvoir expliquer la différence entre Unity Hub et Unity Editor, entre sauvegarder / commit / push, et montrer comment lancer puis arrêter ton projet d’essai.
-
-## Pour retrouver une explication officielle
-
-Lis la page correspondant à ta version de Unity quand un menu ou une fonction diffère.
-
-- [Unity Hub : ouvrir et gérer les projets](https://docs.unity.com/en-us/hub).
-- [Unity Learn : se repérer dans l’éditeur et le mode Play](https://learn.unity.com/tutorial/unity-editor-tips-and-tricks?version=6.3).
-- [Git et GitHub : comprendre l’historique](https://docs.github.com/en/get-started/using-git/about-git).
-- [Codex dans l’application](https://developers.openai.com/codex/app) et [Codex en terminal](https://developers.openai.com/codex/cli).
-- [Claude Code : présentation et points d’entrée](https://code.claude.com/docs/en/overview).
+- [Unity Hub](https://docs.unity.com/en-us/hub) et [Unity Learn : éditeur et mode Play](https://learn.unity.com/tutorial/unity-editor-tips-and-tricks?version=6.3).
+- [Git et GitHub](https://docs.github.com/en/get-started/using-git/about-git).
+- [Codex dans l’application](https://developers.openai.com/codex/app) et [en terminal](https://developers.openai.com/codex/cli).
+- [Claude Code](https://code.claude.com/docs/en/overview).

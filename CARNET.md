@@ -1,10 +1,10 @@
-# Ton carnet de stage
+# Carnet de stage
 
-À remplir chaque jour entre **16 h 45 et 17 h**, puis vendredi pendant le bilan. Quelques phrases suffisent. Pendant la journée, note tes questions ici pour pouvoir avancer seul jusqu’au prochain point de l’[agenda](AGENDA.md).
+Ce carnet conserve les apprentissages, les décisions et les difficultés de la semaine. Mise à jour en fin de journée, de **16 h 45 à 17 h**, puis pendant le bilan du vendredi. Les détails de développement restent dans les tickets GitHub ; un lien suffit pour y faire référence.
 
-## Ce que tu retiens chaque jour
+## Journal quotidien
 
-| Jour | Ce que tu as réalisé ou appris | Difficulté rencontrée et pistes essayées | Prochaine étape précise |
+| Jour | Réalisations et apprentissages | Difficultés et pistes explorées | Prochaine étape |
 |---|---|---|---|
 | Lundi | … | … | … |
 | Mardi | … | … | … |
@@ -12,34 +12,30 @@
 | Jeudi | … | … | … |
 | Vendredi | … | … | … |
 
-## Questions pour ton prochain point
+## Points techniques à préparer
 
-Ajoute une ligne dès qu’une question arrive. Explique assez précisément le problème pour pouvoir le retrouver avec ton père.
+Pour chaque problème, conserve le contexte nécessaire au diagnostic : résultat attendu, résultat observé, message d’erreur exact et tentatives déjà effectuées. Traite en priorité ce qui bloque le développement.
 
-| Question / ce que tu voulais faire | Résultat attendu | Ce qui se passe (message exact si erreur) | Ce que tu as déjà essayé | À voir au point de… | Réponse / prochaine action |
+| Sujet ou ticket | Résultat attendu | Résultat observé | Hypothèses et essais | Point prévu | Décision ou suite |
 |---|---|---|---|---|---|
 | … | … | … | … | … | … |
 
-Si tu bloques, prends quelques minutes pour relire les consignes et refaire un essai simple. Note le résultat, puis avance sur une autre tâche possible. Au point suivant, commence par les questions qui t’empêchent d’avancer.
+## Tests et retours utilisateurs
 
-## Tes essais et les retours des joueurs
-
-Utilise ce tableau pour garder les observations utiles ; les essais de chaque story restent en commentaire de son ticket sur le [tableau GitHub](https://github.com/users/Eth3rnit3/projects/2). Tu peux mettre ici le lien du ticket plutôt que tout recopier.
-
-| Jour / qui teste | Ce que tu testes et comment | Résultat attendu | Résultat observé / retour | Suite à donner et résultat après correction |
+| Date et testeur | Scénario testé | Résultat attendu | Observation | Correction ou décision et résultat du nouveau test |
 |---|---|---|---|---|
 | … | … | … | … | … |
 
-## Rétrospective de vendredi, avec ton père
+## Rétrospective du vendredi
 
-- Une façon de travailler qui t’a aidé et que tu garderais : …
-- Une difficulté dans ton organisation et ce que tu changerais : …
-- Un exemple où un test ou un retour t’a permis d’améliorer ton travail : …
+- Méthodes efficaces à conserver : …
+- Difficultés d’organisation et ajustements possibles : …
+- Exemple d’amélioration issue d’un test ou d’un retour : …
 
-## Ton bilan personnel de vendredi
+## Bilan personnel
 
-- Ce que tu as découvert du métier de développeur : …
-- Ce que tu sais faire maintenant : …
-- Ce dont tu es le plus fier : …
-- Ce que tu aimerais apprendre ensuite : …
-- Où tu as sauvegardé ton projet et comment le relancer : …
+- Réalités du métier découvertes pendant la semaine : …
+- Compétences techniques et méthodes acquises : …
+- Réalisation la plus satisfaisante et raisons : …
+- Sujets à approfondir : …
+- Emplacement de la version finale et procédure de lancement : …

@@ -1,50 +1,50 @@
-# Ton sprint : du besoin du joueur à la démo
+# Sprint — du concept au prototype jouable
 
-Tu développes un jeu pour tes camarades de classe. Ton père représente le commanditaire : il discute les priorités avec toi, essaie tes livraisons et vérifie avec toi qu’elles répondent au besoin.
+Tu assures la conception et le développement du jeu. David intervient comme commanditaire et tuteur technique : vous définissez les priorités ensemble et validez les fonctionnalités à partir de démonstrations.
 
-**À compléter lundi après-midi, après tes croquis.** Tu choisis l’idée du jeu, ses personnages et ses visuels.
+Le périmètre se décide **lundi après les croquis**. La revue a lieu vendredi à 9 h 30.
 
-## Votre objectif pour vendredi
+## Objectif du sprint
 
-- L’expérience que tu veux proposer au joueur : …
-- Ce que le joueur pourra faire pendant la démo : …
-- Comment vous saurez ensemble que l’objectif est atteint : …
-- Première story choisie pour mardi : …
+- Expérience proposée au joueur : …
+- Périmètre jouable pour la démo : …
+- Critères de réussite de la démo : …
+- Première story prévue pour mardi : …
 
-## Votre tableau GitHub
+## Backlog et validation
 
-[Ouvrir le tableau « Mon jeu — semaine de stage »](https://github.com/users/Eth3rnit3/projects/2)
+[Tableau « Stage — prototype Unity »](https://github.com/users/Eth3rnit3/projects/2)
 
-Les stories, leurs priorités, leurs essais et leurs états sont suivis dans ce tableau. Ce fichier garde l’objectif du sprint ; inutile de recopier les tickets ici.
+Les stories, priorités et résultats des tests sont suivis sur GitHub. Ce document conserve l’objectif et les règles du sprint, sans recopier le backlog.
 
-| Colonne | Quand l’utiliser ? |
+| Statut | Condition |
 |---|---|
-| À faire | La story est définie, avec ses critères et son test. |
-| En cours | Tu travailles dessus : une seule story à la fois. |
-| À tester avec papa | Tu as fait tes tests et tu peux montrer le résultat. |
-| Accepté | Vous avez vérifié ensemble les critères. Ferme alors le ticket. |
+| À faire | Le besoin, les critères d’acceptation et le test sont définis. |
+| En cours | La story est en développement. Une seule story en cours à la fois. |
+| À valider | Les tests de développement passent ; la fonctionnalité est prête pour une démonstration. |
+| Accepté | Les critères ont été vérifiés ensemble. Le ticket peut être fermé. |
 
-Une story décrit un petit résultat utile au joueur : **« En tant que…, je veux…, pour… »**. Ses étapes techniques sont une checklist à l’intérieur du ticket. Avant de coder, convenez de deux ou trois critères observables et d’une manière de les tester.
+Une user story exprime un résultat utile au joueur : **« En tant que…, je veux…, pour… »**. Les étapes techniques figurent dans une checklist du ticket. Les critères décrivent des comportements observables ; ils sont convenus avant le développement.
 
-Choisissez trois à cinq petites stories lundi à partir de tes croquis. Vous pourrez les découper davantage si l’une semble trop grande. Choisissez leur priorité avec les étiquettes **indispensable**, **utile ensuite** ou **si temps**. L’objectif est une petite expérience jouable mardi, puis les améliorations prioritaires mercredi.
+À partir des croquis, rédigez trois à cinq stories assez ciblées pour être développées et testées séparément. Si une story est trop large, réduisez son périmètre. Priorités : **indispensable**, **utile ensuite**, **si temps**. L’objectif de mardi est une première expérience jouable ; mercredi est consacré aux ajouts prioritaires.
 
-## Ton rythme quotidien
+## Cycle de travail
 
-1. Au point de 8 h 30 à 8 h 45, choisis avec ton père la prochaine story utile.
-2. Déplace-la dans « En cours », puis réalise une petite étape et teste-la.
-3. Note en commentaire ce que tu as essayé et le résultat observé. Si tu bloques, ajoute l’étiquette « bloqué » et écris une question précise pour le prochain point. Laisse la story en « En cours » tant que vous n’avez pas décidé de changer de priorité.
-4. Passe à « À tester avec papa » lorsque tes tests passent. Au point ensemble, fais une démo et vérifiez les critères.
-5. Après validation, passe à « Accepté » et ferme le ticket. Sinon, notez ce qui manque et reprends-le en « En cours ».
+1. Au point de **8 h 30–8 h 45**, sélectionner la priorité et clarifier les éventuelles dépendances.
+2. Passer la story en « En cours », développer et tester par étapes.
+3. Consigner les essais et les résultats dans le ticket. En cas de blocage, ajouter l’étiquette « bloqué » et préparer les éléments de diagnostic pour le point technique.
+4. Passer en « À valider » après les tests, puis démontrer le comportement obtenu.
+5. Après validation, passer en « Accepté » et fermer le ticket. Si un critère n’est pas satisfait, préciser l’écart et reprendre le développement.
 
-Si ton père est occupé et que tu bloques, note tes essais puis prépare un test, un dessin ou une autre activité indépendante déjà convenue. Garde les horaires du [planning](AGENDA.md).
+Un blocage ne change pas automatiquement la priorité : la story reste en cours jusqu’à une décision de réorientation. En attendant le point technique, tu peux préparer un test, travailler un visuel ou avancer sur une activité indépendante convenue.
 
-[Mode d’emploi GitHub](GITHUB.md) · [Ouvrir un ticket](https://github.com/Eth3rnit3/stage-troisieme-jeu/issues/new/choose)
+[Gestion des tickets et de Git](GITHUB.md) · [Agenda](AGENDA.md)
 
-## Revue de vendredi
+## Revue de sprint
 
-- Stories acceptées et éléments que tu peux montrer : …
-- Comparaison du résultat avec votre objectif : …
-- Retours de ton père après sa partie : …
-- Idées que tu gardes pour plus tard : …
+- Stories acceptées et éléments livrés : …
+- Écarts entre l’objectif et le résultat : …
+- Retours du test et décisions associées : …
+- Fonctionnalités reportées : …
 
-La revue porte sur le jeu livré. La rétrospective porte sur ta façon de travailler : complète-la dans ton [carnet](CARNET.md).
+La revue porte sur le produit livré ; la rétrospective analyse la méthode de travail. Elle est consignée dans le [carnet](CARNET.md).

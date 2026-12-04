@@ -1,21 +1,21 @@
 name: User story — besoin du joueur
-description: Décris une petite expérience utile au joueur, puis comment tu la vérifieras.
+description: Définir un besoin du joueur, les critères d’acceptation et le scénario de test.
 title: "[Story] "
 labels: ["user story"]
 body:
   - type: textarea
     id: besoin
     attributes:
-      label: Pour qui, quoi et pourquoi ?
-      description: Écris cette story après tes croquis. Décris le besoin du joueur avant de choisir la technique.
+      label: Besoin du joueur
+      description: À rédiger après les croquis. Décris le résultat attendu pour le joueur avant la solution technique.
       placeholder: "En tant que …, je veux …, pour …"
     validations:
       required: true
   - type: textarea
     id: acceptation
     attributes:
-      label: On acceptera cette story si…
-      description: Deux ou trois critères concrets que tu pourras montrer pendant une partie. À convenir avec ton père avant de commencer.
+      label: Critères d’acceptation
+      description: Comportements observables à convenir avec le commanditaire avant le développement.
       placeholder: |
         - [ ] …
         - [ ] …
@@ -24,19 +24,19 @@ body:
   - type: textarea
     id: demarche
     attributes:
-      label: Comment je compte m’y prendre
-      description: Découpe le travail en quelques petites étapes. Tu peux préciser ce champ après avoir créé la story.
+      label: Démarche technique
+      description: Décompose le développement en étapes vérifiables. Cette partie peut être précisée après création.
       placeholder: |
         - [ ] …
   - type: textarea
     id: test
     attributes:
-      label: Comment je vais le tester
-      description: Indique les actions du testeur et le résultat attendu.
+      label: Scénario de test
+      description: Précise les actions du testeur et les résultats attendus.
       placeholder: "Quand le testeur …, il doit voir / pouvoir …"
     validations:
       required: true
   - type: markdown
     attributes:
       value: |
-        Après création : ajoute cette story au Project « Mon jeu — semaine de stage », choisis « À faire » et une priorité avec ton père. Garde tes essais et tes questions en commentaire. Passe à « À tester avec papa » après tes propres tests ; « Accepté » et fermeture après validation ensemble.
+        Associe le Project « Stage — prototype Unity », le statut « À faire » et la priorité convenue. Consigne les essais en commentaire. Après les tests, passe en « À valider » ; après validation des critères, passe en « Accepté » et ferme le ticket.

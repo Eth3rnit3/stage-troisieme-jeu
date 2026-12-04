@@ -1,36 +1,37 @@
-# Ton stage : crée ton petit jeu
+# Stage de troisième — prototype Unity
 
-Cette semaine, tu vas créer un petit jeu avec des personnages inspirés des élèves de ta classe. Vendredi matin, tu le feras essayer à ton père et tu montreras le chemin parcouru depuis tes premiers croquis.
+L’objectif de la semaine : concevoir et livrer un prototype jouable dont les personnages s’inspirent des élèves de ta classe. Vendredi, tu présentes le résultat, les choix réalisés et ce que les tests ont permis d’améliorer.
 
-Tu vas aussi apprendre à choisir tes priorités, organiser ton travail, tester ce que tu réalises et présenter le résultat.
+Le stage porte aussi sur le travail de développeur : transformer une idée en fonctionnalités, définir des priorités, diagnostiquer les problèmes et livrer une version testée.
 
-## Par où commencer lundi ?
+## Démarrage lundi
 
-1. À 8 h 30, retrouve ton père pour découvrir son métier et le programme.
-2. Pendant le point de 8 h 30 à 8 h 45, confirmez la version de Unity et les outils à utiliser. Ensuite, commence par la prise en main du [guide des outils](OUTILS.md), installe ce qui manque et entraîne-toi à lancer un projet d’essai. À 11 h 45, montre que tu sais le relancer seul.
-3. L’après-midi, imagine ton jeu et dessine tes premiers personnages, ton décor et un écran de jeu.
-4. Après les croquis, choisissez ensemble l’objectif pour vendredi et écrivez vos premières user stories. Choisis alors ta première tâche pour mardi.
+- **8 h 30–8 h 45** : échange sur le métier, le déroulement du stage et la configuration à retenir.
+- **Matinée** : préparer ton PC Windows, récupérer le dépôt, configurer Unity et les assistants IA. Vérifier l’environnement au point technique de 11 h 45.
+- **Après-midi** : définir le concept, produire les premiers personnages, un décor et le croquis d’un écran. À partir de ces éléments, fixer l’objectif du sprint et rédiger les premières user stories.
 
-## Tes supports
+Le concept, les visuels et les fonctionnalités restent à définir. Aucun jeu n’est préconstruit dans ce dépôt.
 
-- [Installation sur ton PC Windows](INSTALLATION-WINDOWS.md) : les étapes à cocher lundi matin.
-- [Guide des outils](OUTILS.md) : comprendre Unity, Git, GitHub, les assistants IA et tes premiers gestes.
-- [Agenda](AGENDA.md) : les horaires, le travail seul et les rendez-vous avec ton père.
-- [Sprint](SPRINT.md) : votre objectif et les règles de travail.
-- [Tableau GitHub](https://github.com/users/Eth3rnit3/projects/2) : tes stories, leurs priorités et leurs tests.
-- [Mode d’emploi GitHub](GITHUB.md) : créer une story, suivre tes essais et sauvegarder ton travail.
-- [Carnet de stage](CARNET.md) : tes découvertes, tes difficultés et tes questions pour le prochain point.
-- [Planning de référence en ligne](https://chatgpt.com/space/page_7352cd7a78a08191b9436eb08c1346f0).
+## Documents et suivi
 
-Quand tu travailles seul, prends ta prochaine story, avance par petits pas et teste le résultat. Si tu bloques, note ce que tu voulais faire, ce qui se passe et ce que tu as essayé dans le carnet. Passe à une autre tâche possible et garde ta question pour le prochain point.
+| Support | Contenu |
+|---|---|
+| [Installation Windows](INSTALLATION-WINDOWS.md) | Configuration du poste et vérifications de fonctionnement. |
+| [Outils](OUTILS.md) | Rôle des outils, workflow Unity/Git et utilisation des assistants IA. |
+| [Agenda](AGENDA.md) | Horaires, travail autonome et points techniques. |
+| [Sprint](SPRINT.md) | Objectif de la semaine et règles de validation. |
+| [GitHub](GITHUB.md) | Stories, bugs, commits et suivi du travail. |
+| [Carnet de stage](CARNET.md) | Décisions, difficultés, apprentissages et bilan. |
 
-## Comment lancer le projet ?
+[Tableau du projet](https://github.com/users/Eth3rnit3/projects/2) · [Brief de conception](https://github.com/Eth3rnit3/stage-troisieme-jeu/issues/1) · [Agenda de référence](https://chatgpt.com/space/page_7352cd7a78a08191b9436eb08c1346f0)
 
-Le moteur retenu est **Unity**. Sa version et les outils associés sont à confirmer avec ton père lundi matin. Il n’y a pas encore de projet Unity ni de jeu à lancer.
+## Lancement du projet
 
-Après votre essai, complète ici la procédure exacte pour pouvoir la refaire seul :
+**Moteur retenu : Unity.** La version exacte et les outils associés seront confirmés lundi. Le dépôt contient actuellement les supports du stage ; le projet Unity reste à créer.
 
-- Outil et version : …
-- Projet ou fichier à ouvrir : …
-- Commande exacte ou étapes dans l’éditeur : …
-- Résultat attendu à l’écran : …
+À compléter après validation de l’environnement :
+
+- Version de Unity : …
+- Dossier du projet et scène de démarrage : …
+- Procédure de lancement ou commande exacte : …
+- Vérification attendue : …
