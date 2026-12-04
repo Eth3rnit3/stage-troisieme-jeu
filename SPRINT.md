@@ -30,7 +30,7 @@ Choisissez trois à cinq petites stories lundi à partir de tes croquis. Vous po
 
 ## Ton rythme quotidien
 
-1. Au point de 9 h, choisis avec ton père la prochaine story utile.
+1. Au point de 8 h 30 à 8 h 45, choisis avec ton père la prochaine story utile.
 2. Déplace-la dans « En cours », puis réalise une petite étape et teste-la.
 3. Note en commentaire ce que tu as essayé et le résultat observé. Si tu bloques, ajoute l’étiquette « bloqué » et écris une question précise pour le prochain point. Laisse la story en « En cours » tant que vous n’avez pas décidé de changer de priorité.
 4. Passe à « À tester avec papa » lorsque tes tests passent. Au point ensemble, fais une démo et vérifiez les critères.

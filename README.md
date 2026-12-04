@@ -6,8 +6,8 @@ Tu vas aussi apprendre à choisir tes priorités, organiser ton travail, tester 
 
 ## Par où commencer lundi ?
 
-1. À 9 h, retrouve ton père pour découvrir son métier et le programme.
-2. Choisissez les outils, puis installe-les et entraîne-toi à lancer un projet d’essai. À 11 h 45, montre que tu sais le relancer seul.
+1. À 8 h 30, retrouve ton père pour découvrir son métier et le programme.
+2. Pendant le point de 8 h 30 à 8 h 45, choisissez les outils. Ensuite, installe-les et entraîne-toi à lancer un projet d’essai. À 11 h 45, montre que tu sais le relancer seul.
 3. L’après-midi, imagine ton jeu et dessine tes premiers personnages, ton décor et un écran de jeu.
 4. Après les croquis, choisissez ensemble l’objectif pour vendredi et écrivez vos premières user stories. Choisis alors ta première tâche pour mardi.
 
