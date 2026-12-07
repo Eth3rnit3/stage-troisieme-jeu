@@ -51,3 +51,14 @@ La documentation est regroupée dans [`doc/`](doc/README.md). `config/` contient
 - Dossier du projet et scène de démarrage : …
 - Procédure de lancement ou commande exacte : …
 - Vérification attendue : …
+
+## Validation du poste Windows
+
+- Unity Editor 6000.6.12f1
+- Blender 5.3.0
+- MCP for Unity 10.3.0
+- Projet d’essai local : `C:\Users\kenzo\code\unity-test-stage`
+- Lancement : ouvrir `unity-test-stage` depuis Unity Hub, puis cliquer sur Play.
+- Test C# : `TestStage.cs` affiche son message dans la Console Unity sans erreur.
+- Claude Code : lecture et modification testées dans Unity et Blender.
+- Codex : lecture et modification testées dans Blender.
