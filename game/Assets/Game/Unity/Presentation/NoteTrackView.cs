@@ -41,15 +41,20 @@ namespace Game.Unity.Presentation
             float width = LaneSpacing * 4f + 0.3f;
             float bottom = HitLineY - 0.6f;
             float top = TopY + 0.4f;
-            ShapeFactory.Add(root.transform, "Fond", ShapeFactory.Square, new Color(0f, 0f, 0f, 0.45f),
+            ShapeFactory.Add(root.transform, "Fond", ShapeFactory.Square, new Color(0.015f, 0.045f, 0.08f, 0.68f),
                 new Vector2(width, top - bottom), new Vector2(0f, (top + bottom) * 0.5f), 30);
             ShapeFactory.Add(root.transform, "LigneDeFrappe", ShapeFactory.Square, new Color(1f, 1f, 1f, 0.5f),
                 new Vector2(width, 0.04f), new Vector2(0f, HitLineY), 31);
 
             for (int lane = 0; lane < 4; lane++)
             {
-                receptors[lane] = ShapeFactory.Add(root.transform, "Cible_" + (Lane)lane, ShapeFactory.Triangle, ReceptorIdle,
-                    Vector2.one * ArrowSize, new Vector2(LaneX((Lane)lane), HitLineY), 32, LaneRotation((Lane)lane));
+                var position = new Vector2(LaneX((Lane)lane), HitLineY);
+                ShapeFactory.Add(root.transform, "Cadre_" + (Lane)lane, ShapeFactory.Square,
+                    new Color(0.35f, 0.57f, 0.68f, 0.9f), new Vector2(.88f, .84f), position, 32);
+                ShapeFactory.Add(root.transform, "Touche_" + (Lane)lane, ShapeFactory.Square,
+                    new Color(0.035f, 0.085f, 0.13f), new Vector2(.82f, .78f), position, 33);
+                receptors[lane] = ShapeFactory.Add(root.transform, "Cible_" + (Lane)lane, ShapeFactory.Arrow, ReceptorIdle,
+                    Vector2.one * ArrowSize, position, 34, LaneRotation((Lane)lane));
             }
 
             noteRenderers = new SpriteRenderer[notes.Count];
@@ -57,8 +62,8 @@ namespace Game.Unity.Presentation
             for (int i = 0; i < notes.Count; i++)
             {
                 Lane lane = notes[i].Lane;
-                noteRenderers[i] = ShapeFactory.Add(root.transform, "Note_" + i, ShapeFactory.Triangle, LaneColors[(int)lane],
-                    Vector2.one * ArrowSize, new Vector2(LaneX(lane), TopY + 1f), 33, LaneRotation(lane));
+                noteRenderers[i] = ShapeFactory.Add(root.transform, "Note_" + i, ShapeFactory.Arrow, LaneColors[(int)lane],
+                    Vector2.one * ArrowSize, new Vector2(LaneX(lane), TopY + 1f), 35, LaneRotation(lane));
                 noteRenderers[i].gameObject.SetActive(false);
             }
         }
@@ -75,6 +80,12 @@ namespace Game.Unity.Presentation
                 case Lane.Right: return -90f;
                 default: return 0f;
             }
+        }
+
+        /// <summary>Supprime la piste (fin du round).</summary>
+        public void Destroy()
+        {
+            if (root != null) Object.Destroy(root);
         }
 
         public void SetVisible(bool visible)

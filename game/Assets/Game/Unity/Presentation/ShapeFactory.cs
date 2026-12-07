@@ -8,6 +8,17 @@ namespace Game.Unity.Presentation
         static Sprite square;
         static Sprite circle;
         static Sprite triangle;
+        static Sprite arrow;
+
+        public static Sprite Arrow => arrow != null ? arrow : (arrow = Build("Flèche", 64, (x, y, n) =>
+        {
+            float horizontal = Mathf.Abs((x + 0.5f) / n - 0.5f);
+            float vertical = (y + 0.5f) / n;
+            float shaft = Mathf.Min(0.095f - horizontal, Mathf.Min(vertical - 0.11f, 0.67f - vertical));
+            float head = Mathf.Min(0.34f - Mathf.Abs(horizontal + vertical - 0.60f),
+                Mathf.Min(0.94f - horizontal - vertical, vertical - 0.43f));
+            return Mathf.Clamp01(Mathf.Max(shaft, head) * n + 0.5f);
+        }));
 
         public static Sprite Square => square != null ? square : (square = Build("Carré", 8, (x, y, n) => 1f));
 

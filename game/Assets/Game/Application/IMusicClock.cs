@@ -4,5 +4,8 @@ namespace Game.Application
     public interface IMusicClock
     {
         double Now { get; }
+
+        /// <summary>(Re)lance le beat depuis son début dans <paramref name="delaySeconds"/> secondes ; Now vaut 0 à cet instant.</summary>
+        void Start(double delaySeconds);
     }
 }

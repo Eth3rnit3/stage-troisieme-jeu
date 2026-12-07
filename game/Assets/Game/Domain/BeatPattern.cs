@@ -28,6 +28,36 @@ namespace Game.Domain
             new BeatStep(12, Lane.Up), new BeatStep(12.5, Lane.Down), new BeatStep(13, Lane.Left), new BeatStep(14, Lane.Right),
         };
 
+        /// <summary>Motif du round 2 : plus de contretemps.</summary>
+        public static IReadOnlyList<BeatStep> Round2 { get; } = new[]
+        {
+            new BeatStep(0, Lane.Up), new BeatStep(1, Lane.Up), new BeatStep(1.5, Lane.Right), new BeatStep(2, Lane.Down),
+            new BeatStep(4, Lane.Left), new BeatStep(5, Lane.Right), new BeatStep(6, Lane.Left), new BeatStep(7, Lane.Right),
+            new BeatStep(8, Lane.Down), new BeatStep(8.5, Lane.Down), new BeatStep(9, Lane.Up), new BeatStep(10, Lane.Left),
+            new BeatStep(12, Lane.Right), new BeatStep(12.5, Lane.Up), new BeatStep(13, Lane.Left), new BeatStep(14, Lane.Down),
+        };
+
+        /// <summary>Motif du round 3 (décisif) : enchaînements rapides.</summary>
+        public static IReadOnlyList<BeatStep> Round3 { get; } = new[]
+        {
+            new BeatStep(0, Lane.Left), new BeatStep(0.5, Lane.Down), new BeatStep(1, Lane.Up), new BeatStep(2, Lane.Right),
+            new BeatStep(4, Lane.Right), new BeatStep(4.5, Lane.Up), new BeatStep(5, Lane.Down), new BeatStep(6, Lane.Left),
+            new BeatStep(8, Lane.Up), new BeatStep(9, Lane.Down), new BeatStep(9.5, Lane.Up), new BeatStep(10, Lane.Down),
+            new BeatStep(12, Lane.Left), new BeatStep(12.5, Lane.Right), new BeatStep(13, Lane.Left), new BeatStep(14, Lane.Right),
+        };
+
+        /// <summary>Motif du round d'indice <paramref name="roundIndex"/> (0 = premier round). Les motifs tournent en boucle.</summary>
+        public static IReadOnlyList<BeatStep> ForRound(int roundIndex)
+        {
+            if (roundIndex < 0) throw new ArgumentOutOfRangeException(nameof(roundIndex));
+            switch (roundIndex % 3)
+            {
+                case 0: return Default;
+                case 1: return Round2;
+                default: return Round3;
+            }
+        }
+
         /// <param name="firstBeatTime">Instant (s) du temps 0 du motif dans le morceau.</param>
         public static List<Note> ToNotes(IEnumerable<BeatStep> steps, double bpm, double firstBeatTime)
         {

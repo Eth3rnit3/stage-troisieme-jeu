@@ -153,6 +153,7 @@ MonoBehaviour:
   introBeats: 4
   perfectWindowSeconds: 0.07
   okWindowSeconds: 0.15
+  goalsToWin: 2
   perfectPoints: 100
   okPoints: 50
   qteBonus: 300
@@ -168,12 +169,12 @@ MonoBehaviour:
     ballKick: {fileID: 0}
     goal: {fileID: 0}
   visuals:
-    pitchPrefab: {fileID: 0}
-    playerPrefab: {fileID: 0}
-    cpuPrefab: {fileID: 0}
-    micPrefab: {fileID: 0}
-    ballPrefab: {fileID: 0}
-    goalPrefab: {fileID: 0}
+    pitchPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea020, type: 3}
+    playerPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea120, type: 3}
+    cpuPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea220, type: 3}
+    micPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea320, type: 3}
+    ballPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea420, type: 3}
+    goalPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea520, type: 3}
     uiFont: {fileID: 0}
     playerColor: {r: 0.15, g: 0.45, b: 1, a: 1}
     cpuColor: {r: 0.95, g: 0.25, b: 0.25, a: 1}

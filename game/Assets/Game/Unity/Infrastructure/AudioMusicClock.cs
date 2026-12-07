@@ -24,15 +24,19 @@ namespace Game.Unity.Infrastructure
             this.source = source;
         }
 
-        /// <summary>Lance le beat après <paramref name="delaySeconds"/> ; Now vaut 0 à cet instant.</summary>
-        public void StartAfter(double delaySeconds)
+        /// <summary>(Re)lance le beat depuis son début après <paramref name="delaySeconds"/> ; Now vaut 0 à cet instant.</summary>
+        public void Start(double delaySeconds)
         {
             probeDsp = AudioSettings.dspTime;
             probeReal = Time.realtimeSinceStartupAsDouble;
             startDsp = probeDsp + delaySeconds;
             startReal = probeReal + delaySeconds;
             if (source != null && source.clip != null)
+            {
+                source.Stop();
+                source.time = 0f;
                 source.PlayScheduled(startDsp);
+            }
             started = true;
         }
 

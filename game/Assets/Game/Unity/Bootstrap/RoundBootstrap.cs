@@ -1,5 +1,4 @@
 using Game.Application;
-using Game.Domain;
 using Game.Unity.Infrastructure;
 using Game.Unity.Presentation;
 using UnityEngine;
@@ -12,7 +11,7 @@ namespace Game.Unity.Bootstrap
 {
     /// <summary>
     /// Point d'entrée de la scène Round : lit les réglages de l'Inspecteur, crée les objets
-    /// et relie règles, horloge audio, visuels et interface. Le bouton Rejouer reconstruit tout.
+    /// et relie match, horloge audio, visuels et interface. Le bouton Rejouer reconstruit tout (nouveau match à 0–0).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RoundBootstrap : MonoBehaviour
@@ -28,6 +27,10 @@ namespace Game.Unity.Bootstrap
         [SerializeField, Min(0.01f)] float perfectWindowSeconds = 0.07f;
         [Tooltip("Écart maximal (s) pour un « OK ». Au-delà : « Raté ».")]
         [SerializeField, Min(0.01f)] float okWindowSeconds = 0.15f;
+
+        [Header("Match")]
+        [Tooltip("Nombre de rounds gagnés (= buts) pour remporter le match.")]
+        [SerializeField, Min(1)] int goalsToWin = 2;
 
         [Header("Points")]
         [SerializeField, Min(0)] int perfectPoints = 100;
@@ -65,7 +68,7 @@ namespace Game.Unity.Bootstrap
             if (runtimeRoot == null) Build();
         }
 
-        /// <summary>Recommence un round avec un tableau à 0–0 (bouton Rejouer).</summary>
+        /// <summary>Recommence un match à 0–0 (bouton Rejouer).</summary>
         public void Restart()
         {
             if (runtimeRoot != null)
@@ -76,7 +79,7 @@ namespace Game.Unity.Bootstrap
             Build();
         }
 
-        /// <summary>Recommence un round avec un autre mode de jeu automatique (utilisé par les tests).</summary>
+        /// <summary>Recommence un match avec un autre mode de jeu automatique (utilisé par les tests).</summary>
         public void Restart(AutoPlayMode mode)
         {
             autoPlay = mode;
@@ -97,8 +100,10 @@ namespace Game.Unity.Bootstrap
                 QteBonus = qteBonus,
                 QteDurationSeconds = qteDurationSeconds,
                 CpuScore = cpuScore,
+                GoalsToWin = goalsToWin,
             };
-            RoundRules rules = RoundRulesFactory.Create(settings);
+            // Valide les réglages tout de suite (exception claire dans la Console si l'Inspecteur est incohérent).
+            RoundRulesFactory.Create(settings);
 
             EnsureCamera();
             EnsureEventSystem();
@@ -116,16 +121,13 @@ namespace Game.Unity.Bootstrap
 
             var clock = new AudioMusicClock(musicSource);
             var stage = StageView.Build(runtimeRoot.transform, visuals);
-            var track = new NoteTrackView(runtimeRoot.transform, rules.Notes);
             var hud = new HudView(runtimeRoot.transform, visuals.uiFont);
-            var useCase = new PlayRoundUseCase(rules, clock, new Scoreboard());
+            var matchUseCase = new PlayMatchUseCase(settings, clock);
 
             Controller = runtimeRoot.AddComponent<RoundController>();
-            Controller.Initialize(useCase, stage, track, hud, new SfxPlayer(sfxSource), ResolveSounds(),
-                autoPlay, settings.SecondsPerBeat, settings.FirstNoteTime);
             hud.ReplayButton.onClick.AddListener(Restart);
-
-            clock.StartAfter(0.3);
+            Controller.Initialize(matchUseCase, stage, runtimeRoot.transform, hud, new SfxPlayer(sfxSource), ResolveSounds(),
+                autoPlay, settings.SecondsPerBeat, settings.FirstNoteTime);
         }
 
         AudioClip GetPlaceholderBeat()

@@ -6,23 +6,27 @@ namespace Game.Application
 {
     /// <summary>
     /// Cas d'usage « jouer un round contre l'ordinateur » : relie les règles du round à l'horloge musicale
-    /// et inscrit le but au tableau une seule fois, à la fin du round.
+    /// et inscrit le but au match une seule fois, à la fin du round.
     /// </summary>
     public sealed class PlayRoundUseCase
     {
         readonly IMusicClock clock;
+        readonly Match match;
         bool resultRecorded;
 
-        public PlayRoundUseCase(RoundRules rules, IMusicClock clock, Scoreboard scoreboard)
+        public PlayRoundUseCase(RoundRules rules, IMusicClock clock, Match match)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
-            Scoreboard = scoreboard ?? throw new ArgumentNullException(nameof(scoreboard));
+            this.match = match ?? throw new ArgumentNullException(nameof(match));
             Round = new RapRound(rules);
+            RoundNumber = match.CurrentRoundNumber;
         }
 
         public RapRound Round { get; }
-        public Scoreboard Scoreboard { get; }
+        /// <summary>Numéro du round dans le match (à partir de 1).</summary>
+        public int RoundNumber { get; }
+        public Scoreboard Scoreboard => match.Scoreboard;
         public double Now => clock.Now;
 
         /// <summary>À appeler à chaque frame avant les appuis. Renvoie les notes ratées depuis l'appel précédent.</summary>
@@ -45,7 +49,7 @@ namespace Game.Application
         void RecordResultIfFinished()
         {
             if (resultRecorded || Round.Phase != RoundPhase.Finished) return;
-            Scoreboard.Record(Round.Result.Outcome);
+            match.RecordRound(Round.Result.Outcome);
             resultRecorded = true;
         }
     }

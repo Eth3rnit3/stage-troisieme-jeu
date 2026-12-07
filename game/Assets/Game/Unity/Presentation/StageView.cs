@@ -57,9 +57,19 @@ namespace Game.Unity.Presentation
                 ShapeFactory.Add(view.Ball, "Motif1", ShapeFactory.Circle, Color.black, Vector2.one * 0.11f, new Vector2(0.05f, 0.04f), 21);
                 ShapeFactory.Add(view.Ball, "Motif2", ShapeFactory.Circle, Color.black, Vector2.one * 0.07f, new Vector2(-0.09f, -0.06f), 21);
             }
-            view.Ball.position = new Vector3(0f, BallRestY, 0f);
-
+            view.ResetForRound();
             return view;
+        }
+
+        /// <summary>Remet les deux footballeurs et le ballon à leur place de départ, avant chaque round.</summary>
+        public void ResetForRound()
+        {
+            Player.Root.position = new Vector3(-ActorDistanceFromCenter, GroundY, 0f);
+            Cpu.Root.position = new Vector3(ActorDistanceFromCenter, GroundY, 0f);
+            Player.ResetPose();
+            Cpu.ResetPose();
+            Ball.position = new Vector3(0f, BallRestY, 0f);
+            Ball.rotation = Quaternion.identity;
         }
 
         static void BuildPlaceholderPitch(Transform root)

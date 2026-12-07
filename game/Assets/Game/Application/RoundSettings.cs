@@ -19,6 +19,8 @@ namespace Game.Application
         public int QteBonus = 300;
         /// <summary>Score fixe de l'ordinateur, à battre strictement.</summary>
         public int CpuScore = 1100;
+        /// <summary>Nombre de buts (rounds gagnés) pour remporter le match.</summary>
+        public int GoalsToWin = 2;
 
         public double SecondsPerBeat => 60.0 / Bpm;
         public double FirstNoteTime => BeatOffsetSeconds + IntroBeats * SecondsPerBeat;

@@ -48,7 +48,12 @@ namespace Game.Unity.Presentation
             Transform ui = canvasGo.transform;
 
             var top = new Vector2(0.5f, 1f);
-            RectTransform board = CreatePanel(ui, "Tableau", top, top, new Vector2(0f, -16f), new Vector2(560f, 92f), new Color(0f, 0f, 0f, 0.7f));
+            RectTransform board = CreatePanel(ui, "Tableau", top, top, new Vector2(0f, -16f), new Vector2(560f, 92f), new Color(0.04f, 0.08f, 0.13f, 0.96f));
+            var boardCenter = new Vector2(.5f, .5f);
+            CreatePanel(board, "AccentJoueur", boardCenter, boardCenter, new Vector2(-270f, 0f),
+                new Vector2(5f, 64f), new Color(.12f, .85f, 1f));
+            CreatePanel(board, "AccentOrdi", boardCenter, boardCenter, new Vector2(270f, 0f),
+                new Vector2(5f, 64f), new Color(1f, .40f, .13f));
             scoreboard = CreateText(board, "Score", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 92f), 52, Color.white, TextAnchor.MiddleCenter);
 
             playerPoints = CreateText(ui, "PointsJoueur", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -28f), new Vector2(620f, 60f), 40, Color.white, TextAnchor.UpperLeft);
