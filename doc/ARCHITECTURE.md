@@ -95,4 +95,7 @@ Une nouvelle couche ou dépendance doit résoudre un problème concret du protot
 
 | Date | Décision | Motif et conséquences | Story ou commit |
 |---|---|---|---|
-| … | … | … | … |
+| 2026-12-07 | Projet `game/` en Unity 6000.6.12f1, rendu intégré (sans URP), 2D vue de côté. | Formes et sons provisoires générés au lancement ; aucun asset binaire à remplacer, il suffit de renseigner les champs de `RoundBootstrap` dans l’Inspecteur. | Premier round jouable |
+| 2026-12-07 | Dossier `Assets/Game/Editor/` et assembly `Game.Editor` (éditeur uniquement). | Héberge le menu **Jeu > Créer la scène Round** ; ne fait pas partie du jeu livré. | Premier round jouable |
+| 2026-12-07 | Horloge musicale `IMusicClock` dans Application, implémentée par `AudioMusicClock` (Infrastructure, `AudioSettings.dspTime`). | Le jugement du timing dépend du temps du morceau, pas des frames ; une fausse horloge permet de tester les règles sans Unity. | Premier round jouable |
+| 2026-12-07 | Joueur automatique (`AutoPlayMode`) dans Presentation. | Permet de démontrer et de tester en PlayMode les deux issues du round sans clavier. | Premier round jouable |

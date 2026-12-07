@@ -44,13 +44,11 @@ La documentation est regroupée dans [`doc/`](doc/README.md). `config/` contient
 
 **Moteur retenu : Unity.** La version exacte et les outils associés seront confirmés lundi. Le dépôt contient actuellement les supports et la configuration ; le projet Unity sera créé dans `game/` en suivant le [cadre d’architecture](doc/ARCHITECTURE.md).
 
-À compléter après validation de l’environnement :
-
-- Versions de Unity et Blender : …
-- État des MCP Unity et Blender dans Claude, Blender dans Codex : …
-- Dossier du projet et scène de démarrage : …
-- Procédure de lancement ou commande exacte : …
-- Vérification attendue : …
+- Projet du jeu : `game/` (Unity 6000.6.12f1, rendu intégré, vue de côté en 2D).
+- Scène de démarrage : `game/Assets/Game/Scenes/Round.unity`. Si elle manque, menu **Jeu > Créer la scène Round**.
+- Lancement : ouvrir `game/` depuis Unity Hub, ouvrir la scène Round, cliquer sur Play. Flèches au rythme, Espace pendant le QTE.
+- Tests : **Window > General > Test Runner**, onglets EditMode (règles) et PlayMode (les deux issues du round, environ 20 s chacune).
+- Démo sans clavier : sélectionner l’objet `Round`, champ **Auto Play** dans l’Inspecteur (`PerfectPlayer` = victoire, `MissEverything` = défaite).
 
 ## Validation du poste Windows
 

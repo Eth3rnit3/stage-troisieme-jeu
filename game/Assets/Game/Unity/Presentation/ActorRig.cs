@@ -1,0 +1,107 @@
+using UnityEngine;
+
+namespace Game.Unity.Presentation
+{
+    /// <summary>
+    /// Un footballeur à l'écran : racine aux pieds, visuel (retourné selon le sens du regard),
+    /// point d'attache du micro et du ballon.
+    /// </summary>
+    public sealed class ActorRig
+    {
+        public const string MicAnchorName = "MainMicro";
+        public const string FootAnchorName = "Pied";
+
+        ActorRig(Transform root, Transform visual, Transform micAnchor, Transform footAnchor, int facing)
+        {
+            Root = root;
+            Visual = visual;
+            MicAnchor = micAnchor;
+            FootAnchor = footAnchor;
+            Facing = facing;
+        }
+
+        public Transform Root { get; }
+        /// <summary>Partie animée (sauts, chute, pulsation) ; échelle x = sens du regard.</summary>
+        public Transform Visual { get; }
+        public Transform MicAnchor { get; }
+        public Transform FootAnchor { get; }
+        /// <summary>+1 regarde vers la droite, -1 vers la gauche.</summary>
+        public int Facing { get; }
+
+        public void ResetPose()
+        {
+            Visual.localPosition = Vector3.zero;
+            Visual.localRotation = Quaternion.identity;
+            Visual.localScale = new Vector3(Facing, 1f, 1f);
+        }
+
+        public static ActorRig Create(Transform parent, string name, GameObject prefab, GameObject micPrefab,
+            Color jerseyColor, Vector3 position, int facing)
+        {
+            var root = new GameObject(name).transform;
+            root.SetParent(parent, false);
+            root.position = position;
+
+            var visual = new GameObject("Visuel").transform;
+            visual.SetParent(root, false);
+            visual.localScale = new Vector3(facing, 1f, 1f);
+
+            Transform micAnchor;
+            Transform footAnchor;
+            if (prefab != null)
+            {
+                Object.Instantiate(prefab, visual, false);
+                micAnchor = FindDeep(visual, MicAnchorName) ?? CreateAnchor(visual, MicAnchorName, new Vector3(0.55f, 1.75f, 0f));
+                footAnchor = FindDeep(visual, FootAnchorName) ?? CreateAnchor(visual, FootAnchorName, new Vector3(0.35f, 0.08f, 0f));
+            }
+            else
+            {
+                BuildPlaceholderBody(visual, jerseyColor);
+                micAnchor = CreateAnchor(visual, MicAnchorName, new Vector3(0.55f, 1.75f, 0f));
+                footAnchor = CreateAnchor(visual, FootAnchorName, new Vector3(0.35f, 0.08f, 0f));
+            }
+
+            if (micPrefab != null) Object.Instantiate(micPrefab, micAnchor, false);
+            else BuildPlaceholderMic(micAnchor);
+
+            return new ActorRig(root, visual, micAnchor, footAnchor, facing);
+        }
+
+        static void BuildPlaceholderBody(Transform visual, Color jersey)
+        {
+            var skin = new Color(0.86f, 0.66f, 0.5f);
+            var socks = new Color(0.12f, 0.12f, 0.15f);
+            ShapeFactory.Add(visual, "JambeArriere", ShapeFactory.Square, socks, new Vector2(0.16f, 0.7f), new Vector2(-0.15f, 0.35f), 10);
+            ShapeFactory.Add(visual, "JambeAvant", ShapeFactory.Square, socks, new Vector2(0.16f, 0.7f), new Vector2(0.15f, 0.35f), 10);
+            ShapeFactory.Add(visual, "Short", ShapeFactory.Square, Color.white, new Vector2(0.62f, 0.32f), new Vector2(0f, 0.78f), 11);
+            ShapeFactory.Add(visual, "Maillot", ShapeFactory.Square, jersey, new Vector2(0.7f, 0.85f), new Vector2(0f, 1.32f), 11);
+            ShapeFactory.Add(visual, "Tete", ShapeFactory.Circle, skin, new Vector2(0.55f, 0.55f), new Vector2(0f, 2.0f), 12);
+            ShapeFactory.Add(visual, "Bras", ShapeFactory.Square, skin, new Vector2(0.5f, 0.14f), new Vector2(0.35f, 1.55f), 13, 35f);
+        }
+
+        static void BuildPlaceholderMic(Transform anchor)
+        {
+            ShapeFactory.Add(anchor, "MicroManche", ShapeFactory.Square, new Color(0.15f, 0.15f, 0.17f), new Vector2(0.1f, 0.38f), new Vector2(0f, -0.12f), 14, 20f);
+            ShapeFactory.Add(anchor, "MicroTete", ShapeFactory.Circle, new Color(0.75f, 0.75f, 0.78f), new Vector2(0.2f, 0.2f), new Vector2(-0.06f, 0.08f), 15);
+        }
+
+        static Transform CreateAnchor(Transform parent, string name, Vector3 localPosition)
+        {
+            var anchor = new GameObject(name).transform;
+            anchor.SetParent(parent, false);
+            anchor.localPosition = localPosition;
+            return anchor;
+        }
+
+        internal static Transform FindDeep(Transform parent, string name)
+        {
+            foreach (Transform child in parent)
+            {
+                if (child.name == name) return child;
+                Transform found = FindDeep(child, name);
+                if (found != null) return found;
+            }
+            return null;
+        }
+    }
+}

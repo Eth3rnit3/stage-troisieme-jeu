@@ -25,3 +25,18 @@
 *.blend2
 *.gguf
 *.safetensors
+
+# Fichiers générés par Unity et les IDE
+[Mm]emoryCaptures/
+[Rr]ecordings/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.pdb
+*.mdb
+*.userprefs
+.vs/
+.vscode/
+.idea/
+.utmp/
