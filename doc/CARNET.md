@@ -6,7 +6,7 @@ Ce carnet conserve les apprentissages, les décisions et les difficultés de la 
 
 | Jour | Réalisations et apprentissages | Difficultés et pistes explorées | Prochaine étape |
 |---|---|---|---|
-| Lundi | … | … | … |
+| Lundi | Lundi | J’ai défini le concept de mon jeu : une battle de rap entre deux footballeurs. J’ai testé le match au premier à deux buts dans Unity et choisi le décor de nuit et le style BD des personnages. J’ai découvert comment des images sur fond transparent peuvent être intégrées comme personnages dans Unity. | Le tableau GitHub affichait une erreur 404. Après avoir signalé le problème, j’ai pu y accéder. | Faire tester un match complet et noter les retours. Rendre le jeu plus beau. |
 | Mardi | … | … | … |
 | Mercredi | … | … | … |
 | Jeudi | … | … | … |

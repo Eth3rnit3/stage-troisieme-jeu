@@ -6,16 +6,20 @@ namespace Game.Unity.Presentation
     public sealed class GoalView
     {
         public const string TargetName = "Cible";
+        public const string FloorName = "Sol";
 
-        GoalView(Transform root, Transform target)
+        GoalView(Transform root, Transform target, Transform floor)
         {
             Root = root;
             Target = target;
+            Floor = floor;
         }
 
         public Transform Root { get; }
         /// <summary>Point visé par le tir, dans le filet.</summary>
         public Transform Target { get; }
+        /// <summary>Sol du filet, où le ballon retombe après le but (la racine si le prefab n'a pas d'enfant « Sol »).</summary>
+        public Transform Floor { get; }
 
         /// <param name="opensTowardRight">true pour le but de gauche (ouverture vers la droite).</param>
         public static GoalView Create(Transform parent, string name, GameObject prefab, Vector3 position, bool opensTowardRight)
@@ -53,7 +57,8 @@ namespace Game.Unity.Presentation
                 target.localPosition = new Vector3(-0.6f, 0.9f, 0f);
             }
 
-            return new GoalView(root, target);
+            Transform floor = ActorRig.FindDeep(root, FloorName) ?? root;
+            return new GoalView(root, target, floor);
         }
     }
 }

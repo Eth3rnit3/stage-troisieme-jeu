@@ -46,9 +46,9 @@ La documentation est regroupée dans [`doc/`](doc/README.md). `config/` contient
 
 - Projet du jeu : `game/` (Unity 6000.6.12f1, rendu intégré, vue de côté en 2D).
 - Scène de démarrage : `game/Assets/Game/Scenes/Round.unity`. Si elle manque, menu **Jeu > Créer la scène Round**.
-- Lancement : ouvrir `game/` depuis Unity Hub, ouvrir la scène Round, cliquer sur Play. Match au premier à 2 buts (un but par round gagné) : flèches au rythme, Espace pendant le QTE.
-- Tests : **Window > General > Test Runner**, onglets EditMode (règles du round et du match) et PlayMode (matchs complets 2–0, 0–2, 2–1 et bouton Rejouer, environ 3 min au total).
-- Démo sans clavier : sélectionner l’objet `Round`, champ **Auto Play** dans l’Inspecteur (`PerfectPlayer` = victoire, `MissEverything` = défaite).
+- Lancement : ouvrir `game/` depuis Unity Hub, ouvrir la scène Round, cliquer sur Play. Match au premier à 2 buts, en tour par tour : dans chaque round tu rappes d’abord (flèches au rythme, Espace pendant le QTE), puis l’ordi rappe le même motif et on le voit jouer, rater ou réussir. Le meilleur score du round marque le but ; en cas d’égalité, le but va à l’ordi. La caméra cadre le rappeur dont c’est le tour. Niveau de l’ordi (Parfait 55 %, OK 30 %, raté 15 %, QTE 70 %) réglable dans l’Inspecteur de `Round` ; un joueur parfait gagne toujours.
+- Tests : **Window > General > Test Runner**, onglets EditMode (règles du round et du match) et PlayMode (matchs complets 2–0, 0–2, 2–1, tour de l’ordi et cadrage, bouton Rejouer, environ 8 min au total : chaque round dure environ 35 s).
+- Démo sans clavier : sélectionner l’objet `Round`, champ **Auto Play** dans l’Inspecteur (`PerfectPlayer` = victoire, `MissEverything` = défaite ; n’agit que sur ton tour, l’ordi joue toujours seul).
 
 ## Validation du poste Windows
 

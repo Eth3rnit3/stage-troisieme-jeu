@@ -4,16 +4,19 @@ using Game.Domain;
 namespace Game.Application
 {
     /// <summary>
-    /// Cas d'usage « jouer un match » : enchaîne les rounds (un motif différent à chaque round),
-    /// relance le beat au début de chacun, jusqu'à ce qu'un camp atteigne le nombre de buts requis.
+    /// Cas d'usage « jouer un match » : enchaîne les rounds (un motif différent à chaque round, joué
+    /// par le joueur puis par l'ordinateur), relance le beat au début de chacun, jusqu'à ce qu'un camp atteigne le nombre de buts requis.
     /// </summary>
     public sealed class PlayMatchUseCase
     {
         readonly RoundSettings settings;
         readonly IMusicClock clock;
+        readonly Random random;
 
-        public PlayMatchUseCase(RoundSettings settings, IMusicClock clock)
+        /// <param name="random">Tirage du jeu de l'ordinateur ; passer une graine fixe pour un match reproductible.</param>
+        public PlayMatchUseCase(RoundSettings settings, IMusicClock clock, Random random = null)
         {
+            this.random = random ?? new Random();
             this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
             this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
             Match = new Match(settings.GoalsToWin);
@@ -24,7 +27,7 @@ namespace Game.Application
         public PlayRoundUseCase CurrentRound { get; private set; }
 
         public bool CanStartNextRound =>
-            !Match.IsOver && (CurrentRound == null || CurrentRound.Round.Phase == RoundPhase.Finished);
+            !Match.IsOver && (CurrentRound == null || CurrentRound.Phase == BattlePhase.Finished);
 
         /// <summary>Prépare le round suivant et relance le beat après <paramref name="delaySeconds"/>.</summary>
         public PlayRoundUseCase StartNextRound(double delaySeconds)
@@ -33,7 +36,8 @@ namespace Game.Application
             if (!CanStartNextRound) throw new InvalidOperationException("Le round en cours n'est pas terminé.");
 
             RoundRules rules = RoundRulesFactory.Create(settings, BeatPattern.ForRound(Match.RoundsPlayed));
-            CurrentRound = new PlayRoundUseCase(rules, clock, Match);
+            CpuPlan cpuPlan = CpuRapper.Plan(rules, settings.CpuSkill, random);
+            CurrentRound = new PlayRoundUseCase(rules, clock, Match, cpuPlan, settings.PauseBetweenTurnsSeconds, delaySeconds);
             clock.Start(delaySeconds);
             return CurrentRound;
         }

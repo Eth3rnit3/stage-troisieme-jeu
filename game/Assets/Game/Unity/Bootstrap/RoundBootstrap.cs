@@ -38,8 +38,18 @@ namespace Game.Unity.Bootstrap
         [Tooltip("Bonus accordé si Espace est pressé pendant le QTE.")]
         [SerializeField, Min(0)] int qteBonus = 300;
         [SerializeField, Min(0.2f)] float qteDurationSeconds = 1.2f;
-        [Tooltip("Score fixe de l'ordinateur. Le joueur doit faire strictement plus pour gagner.")]
-        [SerializeField, Min(0)] int cpuScore = 1100;
+
+        [Header("Ordinateur")]
+        [Tooltip("Part des notes que l'ordi joue en « Parfait ».")]
+        [SerializeField, Range(0f, 1f)] float cpuPerfectChance = 0.55f;
+        [Tooltip("Part des notes que l'ordi joue en « OK ». Le reste (1 - Parfait - OK) est raté.")]
+        [SerializeField, Range(0f, 1f)] float cpuOkChance = 0.30f;
+        [Tooltip("Probabilité que l'ordi réussisse son QTE.")]
+        [SerializeField, Range(0f, 1f)] float cpuQteChance = 0.70f;
+        [Tooltip("Pause entre la fin de ton tour et le départ du beat de l'ordi.")]
+        [SerializeField, Min(0f)] float pauseBetweenTurnsSeconds = 1.5f;
+        [Tooltip("Graine du jeu de l'ordi. 0 = différent à chaque match ; autre valeur = match reproductible.")]
+        [SerializeField] int cpuSeed = 0;
 
         [Header("Audio")]
         [Tooltip("Beat du round (joué en boucle). Vide = beat provisoire synthétisé à 100 BPM.")]
@@ -99,11 +109,15 @@ namespace Game.Unity.Bootstrap
                 OkPoints = okPoints,
                 QteBonus = qteBonus,
                 QteDurationSeconds = qteDurationSeconds,
-                CpuScore = cpuScore,
+                CpuPerfectChance = cpuPerfectChance,
+                CpuOkChance = Mathf.Min(cpuOkChance, 1f - cpuPerfectChance),
+                CpuQteChance = cpuQteChance,
+                PauseBetweenTurnsSeconds = pauseBetweenTurnsSeconds,
                 GoalsToWin = goalsToWin,
             };
             // Valide les réglages tout de suite (exception claire dans la Console si l'Inspecteur est incohérent).
             RoundRulesFactory.Create(settings);
+            _ = settings.CpuSkill;
 
             EnsureCamera();
             EnsureEventSystem();
@@ -122,7 +136,8 @@ namespace Game.Unity.Bootstrap
             var clock = new AudioMusicClock(musicSource);
             var stage = StageView.Build(runtimeRoot.transform, visuals);
             var hud = new HudView(runtimeRoot.transform, visuals.uiFont);
-            var matchUseCase = new PlayMatchUseCase(settings, clock);
+            var random = cpuSeed != 0 ? new System.Random(cpuSeed) : new System.Random();
+            var matchUseCase = new PlayMatchUseCase(settings, clock, random);
 
             Controller = runtimeRoot.AddComponent<RoundController>();
             hud.ReplayButton.onClick.AddListener(Restart);
@@ -182,7 +197,10 @@ namespace Game.Unity.Bootstrap
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.08f, 0.1f, 0.2f);
             camera.transform.position = new Vector3(0f, 0f, -10f);
-            if (camera.GetComponent<CameraFitter>() == null) camera.gameObject.AddComponent<CameraFitter>();
+            var fitter = camera.GetComponent<CameraFitter>();
+            if (fitter == null) fitter = camera.gameObject.AddComponent<CameraFitter>();
+            // Rejouer pendant le but final : la caméra reprend le cadrage normal.
+            fitter.ClearFocus();
         }
 
         static void EnsureEventSystem()

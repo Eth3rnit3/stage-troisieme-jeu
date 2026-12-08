@@ -4,29 +4,28 @@ using System.Collections.Generic;
 namespace Game.Domain
 {
     /// <summary>
-    /// Règles d'un round de battle : jugement des appuis, notes ratées, QTE et résultat.
-    /// Le temps est toujours fourni par l'appelant (secondes depuis le début du morceau).
+    /// Prestation d'un rappeur pendant son tour : jugement des appuis, notes ratées, QTE et score.
+    /// Le joueur et l'ordinateur passent par les mêmes règles. Le temps est toujours fourni par
+    /// l'appelant (secondes depuis le début du beat de ce tour).
     /// </summary>
-    public sealed class RapRound
+    public sealed class RapTurn
     {
         readonly RoundRules rules;
         readonly Judgement?[] judgements;
 
-        public RapRound(RoundRules rules)
+        public RapTurn(RoundRules rules)
         {
             this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
             judgements = new Judgement?[rules.Notes.Count];
-            Phase = RoundPhase.Rhythm;
+            Phase = TurnPhase.Rhythm;
         }
 
         public RoundRules Rules => rules;
         public IReadOnlyList<Note> Notes => rules.Notes;
-        public RoundPhase Phase { get; private set; }
-        public int PlayerScore { get; private set; }
-        public int CpuScore => rules.CpuScore;
+        public TurnPhase Phase { get; private set; }
+        public int Score { get; private set; }
         public bool QteSucceeded { get; private set; }
-        /// <summary>Connu uniquement quand <see cref="Phase"/> vaut Finished.</summary>
-        public RoundResult Result { get; private set; }
+        public bool IsFinished => Phase == TurnPhase.Finished;
 
         public Judgement? JudgementOf(int noteIndex) => judgements[noteIndex];
 
@@ -37,7 +36,7 @@ namespace Game.Domain
         public IReadOnlyList<int> Advance(double time)
         {
             var missed = new List<int>();
-            if (Phase == RoundPhase.Rhythm)
+            if (Phase == TurnPhase.Rhythm)
             {
                 bool qteOpen = time >= rules.QteStart;
                 for (int i = 0; i < judgements.Length; i++)
@@ -49,10 +48,10 @@ namespace Game.Domain
                         missed.Add(i);
                     }
                 }
-                if (qteOpen) Phase = RoundPhase.Qte;
+                if (qteOpen) Phase = TurnPhase.Qte;
             }
 
-            if (Phase == RoundPhase.Qte && time > rules.QteEnd)
+            if (Phase == TurnPhase.Qte && time > rules.QteEnd)
                 Finish();
 
             return missed;
@@ -65,7 +64,7 @@ namespace Game.Domain
         /// </summary>
         public PressResult? Press(Lane lane, double time)
         {
-            if (Phase != RoundPhase.Rhythm) return null;
+            if (Phase != TurnPhase.Rhythm) return null;
 
             int sameLane = ClosestPendingNote(time, lane, sameLane: true);
             if (sameLane >= 0)
@@ -74,7 +73,7 @@ namespace Game.Domain
                 Judgement judgement = rules.Windows.Judge(offset);
                 int points = rules.Scoring.PointsFor(judgement);
                 judgements[sameLane] = judgement;
-                PlayerScore += points;
+                Score += points;
                 return new PressResult(sameLane, judgement, offset, points);
             }
 
@@ -88,14 +87,14 @@ namespace Game.Domain
             return new PressResult(-1, Judgement.Miss, 0, 0);
         }
 
-        /// <summary>Appui sur Espace. Accorde le bonus si le QTE est ouvert ; le round se termine alors.</summary>
+        /// <summary>Appui sur Espace. Accorde le bonus si le QTE est ouvert ; le tour se termine alors.</summary>
         public bool PressQte(double time)
         {
-            if (Phase != RoundPhase.Qte) return false;
+            if (Phase != TurnPhase.Qte) return false;
             if (time < rules.QteStart || time > rules.QteEnd) return false;
 
             QteSucceeded = true;
-            PlayerScore += rules.Scoring.QteBonus;
+            Score += rules.Scoring.QteBonus;
             Finish();
             return true;
         }
@@ -119,10 +118,6 @@ namespace Game.Domain
             return best;
         }
 
-        void Finish()
-        {
-            Phase = RoundPhase.Finished;
-            Result = new RoundResult(PlayerScore, rules.CpuScore);
-        }
+        void Finish() => Phase = TurnPhase.Finished;
     }
 }

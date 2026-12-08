@@ -22,7 +22,7 @@ namespace Game.Unity.Presentation
         [Tooltip("Micro, placé dans la main (« MainMicro ») de chaque footballeur.")]
         public GameObject micPrefab;
 
-        [Tooltip("Ballon, pivot au centre, environ 0,36 unité de diamètre.")]
+        [Tooltip("Ballon, pivot au centre, environ 0,7 unité de diamètre.")]
         public GameObject ballPrefab;
 
         [Tooltip("But vu de côté, ligne de but à x = 0 et filet vers la gauche. Enfant optionnel « Cible » : point visé par le tir.")]

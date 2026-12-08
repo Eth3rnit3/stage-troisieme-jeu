@@ -6,10 +6,10 @@ Le périmètre se décide **lundi après les croquis**. La revue a lieu vendredi
 
 ## Objectif du sprint
 
-- Expérience proposée au joueur : …
-- Périmètre jouable pour la démo : …
-- Critères de réussite de la démo : …
-- Première story prévue pour mardi : …
+- Expérience proposée au joueur : Jouer une battle de rap entre deux joueurs de foot sur un terrain de foot. Le joueur appuie sur les touches en rythme et le gagnant de chaque round marque un but.
+- Périmètre jouable pour la démo : Un match solo au clavier contre l’ordinateur, au premier à deux buts, avec les deux personnages et le décor de nuit.
+- Critères de réussite de la démo : Jouer un match complet. Vérifier que le score augmente après chaque but, que l’écran final affiche le bon résultat et que le bouton Rejouer relance le match à 0–0.
+- Première story prévue pour mardi : Rendre le jeu plus beau.
 
 ## Backlog et validation
 

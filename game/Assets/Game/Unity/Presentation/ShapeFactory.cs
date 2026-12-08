@@ -2,13 +2,18 @@ using UnityEngine;
 
 namespace Game.Unity.Presentation
 {
-    /// <summary>Formes simples générées au lancement (carré, rond, triangle) pour les visuels provisoires.</summary>
+    /// <summary>Formes simples générées au lancement (carré, rond, flèches, halo, traînée, panneau arrondi) pour les visuels dessinés par code.</summary>
     public static class ShapeFactory
     {
         static Sprite square;
         static Sprite circle;
         static Sprite triangle;
         static Sprite arrow;
+        static Sprite ring;
+        static Sprite thinArrow;
+        static Sprite glow;
+        static Sprite trail;
+        static Sprite roundedRect;
 
         public static Sprite Arrow => arrow != null ? arrow : (arrow = Build("Flèche", 64, (x, y, n) =>
         {
@@ -37,6 +42,60 @@ namespace Game.Unity.Presentation
             return Mathf.Clamp01(halfWidth - distance + 0.5f);
         }));
 
+        /// <summary>Cercle au contour blanc fin (cibles de la piste).</summary>
+        public static Sprite Ring => ring != null ? ring : (ring = Build("Anneau", 128, (x, y, n) =>
+        {
+            float radius = n * 0.5f - 1f;
+            float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f));
+            const float thickness = 5f;
+            return Mathf.Clamp01(Mathf.Min(radius - distance, distance - (radius - thickness)) + 0.5f);
+        }));
+
+        /// <summary>Flèche fine au trait (tige et chevron), pointant vers le haut.</summary>
+        public static Sprite ThinArrow => thinArrow != null ? thinArrow : (thinArrow = Build("FlècheFine", 128, (x, y, n) =>
+        {
+            var p = new Vector2((x + 0.5f) / n, (y + 0.5f) / n);
+            float d = Mathf.Min(SegmentDistance(p, new Vector2(0.5f, 0.12f), new Vector2(0.5f, 0.86f)),
+                Mathf.Min(SegmentDistance(p, new Vector2(0.5f, 0.88f), new Vector2(0.22f, 0.6f)),
+                    SegmentDistance(p, new Vector2(0.5f, 0.88f), new Vector2(0.78f, 0.6f))));
+            return (0.045f - d) * n + 0.5f;
+        }));
+
+        /// <summary>Halo lumineux : disque très doux.</summary>
+        public static Sprite Glow => glow != null ? glow : (glow = Build("Halo", 64, (x, y, n) =>
+        {
+            float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f)) / (n * 0.5f);
+            float a = Mathf.Clamp01(1f - distance);
+            return a * a;
+        }));
+
+        /// <summary>Traînée verticale : pivot en haut, opaque en haut et qui s'estompe vers le bas, bords adoucis.</summary>
+        public static Sprite Trail => trail != null ? trail : (trail = CreateMask("Traînée", 32, 128, (x, y) =>
+        {
+            float vertical = (y + 0.5f) / 128f;
+            float horizontal = 1f - Mathf.Abs((x + 0.5f) / 32f - 0.5f) * 2f;
+            return vertical * vertical * Mathf.Sqrt(Mathf.Clamp01(horizontal));
+        }, new Vector2(0.5f, 1f), 128f, Vector4.zero));
+
+        /// <summary>Rectangle aux coins arrondis, à afficher en mode Sliced (rayon ≈ 0,3 unité).</summary>
+        public static Sprite RoundedRect => roundedRect != null ? roundedRect : (roundedRect = CreateMask("RectangleArrondi", 64, 64, (x, y) =>
+        {
+            const float radius = 20f;
+            float cx = Mathf.Clamp(x + 0.5f, radius, 64f - radius);
+            float cy = Mathf.Clamp(y + 0.5f, radius, 64f - radius);
+            return radius - Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(cx, cy)) + 0.5f;
+        }, new Vector2(0.5f, 0.5f), 64f, new Vector4(24f, 24f, 24f, 24f)));
+
+        /// <summary>Forme découpée en 9 (coins conservés) à la taille <paramref name="size"/>.</summary>
+        public static SpriteRenderer AddSliced(Transform parent, string name, Sprite sprite, Color color,
+            Vector2 size, Vector2 localPosition, int sortingOrder)
+        {
+            SpriteRenderer renderer = Add(parent, name, sprite, color, Vector2.one, localPosition, sortingOrder);
+            renderer.drawMode = SpriteDrawMode.Sliced;
+            renderer.size = size;
+            return renderer;
+        }
+
         public static SpriteRenderer Add(Transform parent, string name, Sprite sprite, Color color,
             Vector2 size, Vector2 localPosition, int sortingOrder, float rotation = 0f)
         {
@@ -52,24 +111,41 @@ namespace Game.Unity.Presentation
             return renderer;
         }
 
-        static Sprite Build(string name, int size, System.Func<int, int, int, float> alpha)
+        static Sprite Build(string name, int size, System.Func<int, int, int, float> alpha) =>
+            // Pixels par unité = taille : chaque forme mesure 1 × 1 unité, l'échelle du GameObject donne sa taille.
+            CreateMask(name, size, size, (x, y) => alpha(x, y, size), new Vector2(0.5f, 0.5f), size, Vector4.zero);
+
+        /// <summary>
+        /// Sprite blanc dont seule la transparence varie (teinté par la couleur du SpriteRenderer ou de l'Image).
+        /// <paramref name="border"/> non nul : bordures pour un affichage « Sliced » (coins conservés).
+        /// </summary>
+        public static Sprite CreateMask(string name, int width, int height, System.Func<int, int, float> alpha,
+            Vector2 pivot, float pixelsPerUnit, Vector4 border)
         {
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
             {
                 name = name,
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha(x, y, size) * 255f));
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+                pixels[y * width + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(alpha(x, y)) * 255f));
             texture.SetPixels32(pixels);
             texture.Apply();
-            // Pixels par unité = taille : chaque forme mesure 1 × 1 unité, l'échelle du GameObject donne sa taille.
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), pivot, pixelsPerUnit, 0,
+                SpriteMeshType.FullRect, border);
             sprite.name = name;
             return sprite;
+        }
+
+        /// <summary>Distance du point p au segment [a, b].</summary>
+        static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return Vector2.Distance(p, a + ab * t);
         }
     }
 }

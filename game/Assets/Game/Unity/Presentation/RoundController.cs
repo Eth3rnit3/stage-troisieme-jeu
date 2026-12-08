@@ -8,8 +8,10 @@ using UnityEngine;
 namespace Game.Unity.Presentation
 {
     /// <summary>
-    /// Déroulé d'un match à l'écran : enchaîne les rounds, lit les entrées, transmet les appuis
-    /// au round en cours et met à jour la piste, l'interface et les footballeurs. Ne décide d'aucune règle.
+    /// Déroulé d'un match à l'écran, en tour par tour : dans chaque round le joueur rappe, puis l'ordinateur
+    /// rappe le même motif (ses appuis prévus sont rejoués en temps réel). Lit les entrées pendant le tour
+    /// du joueur, cadre le rappeur actif et met à jour la piste, l'interface et les footballeurs.
+    /// Ne décide d'aucune règle.
     /// </summary>
     public sealed class RoundController : MonoBehaviour
     {
@@ -19,6 +21,7 @@ namespace Game.Unity.Presentation
         static readonly Color Gold = new Color(1f, 0.85f, 0.2f);
         static readonly Color Win = new Color(0.45f, 1f, 0.45f);
         static readonly Color Lose = new Color(1f, 0.45f, 0.45f);
+        static readonly Color CpuColor = new Color(1f, 0.55f, 0.3f);
 
         readonly List<Lane> pressedLanes = new List<Lane>();
         readonly KeyboardRoundInput keyboard = new KeyboardRoundInput();
@@ -37,18 +40,30 @@ namespace Game.Unity.Presentation
         int autoPlayNextNote;
         int lastCountdown;
         float playerPunch;
+        float cpuPunch;
         bool endingStarted;
+        bool turnBannerVisible;
+        Side shownSide;
+        FinalGoalDirector finalGoal;
+        TurnCamera turnCamera;
+        Camera worldCamera;
 
         public PlayMatchUseCase Match => match;
         /// <summary>Round en cours (ou dernier round joué).</summary>
         public PlayRoundUseCase UseCase => round;
         public HudView Hud => hud;
         public StageView Stage => stage;
+        /// <summary>Piste de notes du tour en cours.</summary>
+        public NoteTrackView Track => track;
         public AutoPlayMode AutoPlay => autoPlay;
+        /// <summary>Rappeur dont c'est le tour dans le round en cours.</summary>
+        public Side ActiveSide => round != null ? round.ActiveSide : Side.Player;
         /// <summary>Nombre de rounds dont l'animation de but est terminée.</summary>
         public int RoundsCompleted { get; private set; }
         /// <summary>Vrai quand le match est terminé et le bouton Rejouer affiché.</summary>
         public bool IsMatchComplete { get; private set; }
+        /// <summary>Vrai pendant le ralenti du but décisif.</summary>
+        public bool InFinalSlowMotion => finalGoal != null && finalGoal.InSlowMotion;
 
         public void Initialize(PlayMatchUseCase match, StageView stage, Transform trackParent, HudView hud,
             SfxPlayer sfx, RoundSoundAssets sounds, AutoPlayMode autoPlay, double secondsPerBeat, double firstNoteTime)
@@ -62,6 +77,10 @@ namespace Game.Unity.Presentation
             this.autoPlay = autoPlay;
             this.secondsPerBeat = secondsPerBeat;
             this.firstNoteTime = firstNoteTime;
+            // Time.fixedDeltaTime est lu ici, quand le temps est encore normal (la séquence précédente l'a remis).
+            finalGoal = new FinalGoalDirector(trackParent, hud, Time.fixedDeltaTime);
+            worldCamera = Camera.main;
+            turnCamera = new TurnCamera(worldCamera != null ? worldCamera.GetComponent<CameraFitter>() : null);
             hud.SetScoreboard(match.Match.Scoreboard.PlayerGoals, match.Match.Scoreboard.CpuGoals, false);
             BeginRound();
         }
@@ -71,27 +90,54 @@ namespace Game.Unity.Presentation
 
         void BeginRound()
         {
-            track?.Destroy();
             round = match.StartNextRound(RoundStartDelaySeconds);
-            track = new NoteTrackView(trackParent, round.Round.Notes);
+            endingStarted = false;
+            stage.ResetForRound();
+            hud.HideMatchResult();
+            hud.SetPlayerPoints(0);
+            hud.SetCpuPoints(0);
+            BeginTurn(Side.Player);
+        }
+
+        /// <summary>Piste neuve, décompte et cadrage pour le rappeur <paramref name="side"/>.</summary>
+        void BeginTurn(Side side)
+        {
+            shownSide = side;
+            track?.Destroy();
+            track = new NoteTrackView(trackParent, round.Notes,
+                side == Side.Player ? NoteTrackView.PlayerNoteColor : NoteTrackView.CpuNoteColor);
             autoPlayNextNote = 0;
             lastCountdown = int.MaxValue;
-            playerPunch = 0f;
-            endingStarted = false;
-
-            stage.ResetForRound();
+            playerPunch = cpuPunch = 0f;
+            stage.Player.ResetPose();
+            stage.Cpu.ResetPose();
             hud.HideQte();
-            hud.HideBanner();
-            hud.SetReplayVisible(false);
-            hud.SetTarget(round.Round.CpuScore);
-            hud.SetPlayerPoints(0);
+            hud.SetActiveSide(side == Side.Player);
+            // Sur deux lignes pour l'ordi : le bandeau tient entre la piste et le bord droit, même pendant le recadrage.
+            hud.ShowTurnBanner(side == Side.Player ? "À toi !" : "Au tour\nde l'ordi", side == Side.Player ? Gold : CpuColor,
+                side == Side.Player);
+            turnBannerVisible = true;
+            turnCamera.Focus(ActorOf(side).Root, false);
+            track.SetX(turnCamera.TrackX);
+            PlaceTurnBanner();
         }
+
+        /// <summary>Le bandeau de tour se place à côté de la piste telle qu'elle est à l'écran.</summary>
+        void PlaceTurnBanner()
+        {
+            if (turnBannerVisible && worldCamera != null) hud.PlaceTurnBanner(track.ScreenRect(worldCamera));
+        }
+
+        ActorRig ActorOf(Side side) => side == Side.Player ? stage.Player : stage.Cpu;
 
         void Update()
         {
             if (round == null) return;
             float deltaTime = Time.deltaTime;
-            double now = round.Now;
+
+            // Appuis de l'ordinateur à l'instant prévu par son plan, avant d'avancer le tour.
+            foreach (PressResult result in round.PlayDueCpuPresses())
+                if (result.ConsumedNote) ShowPress(round.Notes[result.NoteIndex].Lane, result, Side.Cpu);
 
             foreach (int noteIndex in round.Update())
             {
@@ -100,43 +146,89 @@ namespace Game.Unity.Presentation
                 sfx.Play(sounds.miss, 0.6f);
             }
 
-            RapRound rapRound = round.Round;
-            if (rapRound.Phase == RoundPhase.Rhythm)
+            // Rappeur qui vient de réussir son QTE : sa pose de réussite est affichée en fin de frame,
+            // après les remises à la pose de base du changement de tour et de la fin du round.
+            Side? qteSucceededBy = null;
+            if (round.PlayDueCpuQte())
+            {
+                qteSucceededBy = Side.Cpu;
+                hud.ShowBonus($"QTE de l'ordi réussi : +{round.Rules.Scoring.QteBonus} points", CpuColor);
+                sfx.Play(sounds.qteSuccess);
+            }
+
+            double now = round.Now;
+            RapTurn turn = round.CurrentTurn;
+            bool playerTurn = round.Phase == BattlePhase.PlayerTurn;
+            if (turn.Phase == TurnPhase.Rhythm)
             {
                 UpdateCountdown(now);
-                CollectPresses(now);
-                foreach (Lane lane in pressedLanes) HandlePress(lane);
+                if (turnBannerVisible && now >= firstNoteTime)
+                {
+                    hud.HideBanner();
+                    turnBannerVisible = false;
+                }
+                if (playerTurn)
+                {
+                    CollectPresses(now);
+                    foreach (Lane lane in pressedLanes) HandlePress(lane);
+                }
             }
-            else if (rapRound.Phase == RoundPhase.Qte)
+            else if (turn.Phase == TurnPhase.Qte)
             {
                 track.SetVisible(false);
-                hud.ShowQte((float)((rapRound.Rules.QteEnd - now) / rapRound.Rules.QteDuration));
-                bool qtePressed = keyboard.QtePressed() || autoPlay == AutoPlayMode.PerfectPlayer;
+                hud.ShowQte((float)((round.Rules.QteEnd - now) / round.Rules.QteDuration));
+                bool qtePressed = playerTurn && (keyboard.QtePressed() || autoPlay == AutoPlayMode.PerfectPlayer);
                 if (qtePressed && round.PressQte())
                 {
-                    hud.ShowBonus($"QTE réussi : +{rapRound.Rules.Scoring.QteBonus} points !", Gold);
+                    qteSucceededBy = Side.Player;
+                    hud.ShowBonus($"QTE réussi : +{round.Rules.Scoring.QteBonus} points !", Gold);
                     sfx.Play(sounds.qteSuccess);
                 }
             }
 
-            if (rapRound.Phase == RoundPhase.Finished && !endingStarted)
+            // Fin du tour du joueur : la main passe à l'ordinateur.
+            if (round.ActiveSide != shownSide)
+            {
+                if (!round.Battle.PlayerTurn.QteSucceeded) hud.ShowBonus("QTE raté", new Color(0.8f, 0.8f, 0.8f));
+                BeginTurn(round.ActiveSide);
+            }
+
+            if (round.Phase == BattlePhase.Finished && !endingStarted)
             {
                 endingStarted = true;
                 hud.HideQte();
                 track.SetVisible(false);
                 stage.Player.ResetPose();
                 stage.Cpu.ResetPose();
-                if (!rapRound.QteSucceeded) hud.ShowBonus("QTE raté", new Color(0.8f, 0.8f, 0.8f));
+                if (!round.Battle.CpuTurn.QteSucceeded) hud.ShowBonus("QTE de l'ordi raté", new Color(0.8f, 0.8f, 0.8f));
+                turnCamera.Release();
                 StartCoroutine(PlayEnding());
             }
 
-            hud.SetPlayerPoints(rapRound.PlayerScore);
+            if (qteSucceededBy.HasValue) ShowSuccessPose(qteSucceededBy.Value);
+
+            hud.SetPlayerPoints(round.Battle.PlayerTurn.Score);
+            hud.SetCpuPoints(round.Battle.CpuTurn.Score);
             if (!endingStarted)
             {
-                track.Render(now, deltaTime);
-                PulseActors(now, deltaTime);
+                track.Render(round.Now, deltaTime);
+                PulseActors(round.Now, deltaTime);
             }
-            hud.Tick(deltaTime);
+            // Temps réel : l'interface et les mouvements de caméra ne subissent pas le ralenti.
+            float unscaledDeltaTime = Time.unscaledDeltaTime;
+            turnCamera.Tick(unscaledDeltaTime);
+            if (!endingStarted) track.SetX(turnCamera.TrackX);
+            // Après le cadrage de la frame : le bandeau de tour suit la piste à l'écran.
+            PlaceTurnBanner();
+            finalGoal.Tick(unscaledDeltaTime);
+            hud.Tick(unscaledDeltaTime);
+        }
+
+        /// <summary>Rejouer, changement de scène ou sortie du mode Play : le temps et la caméra redeviennent normaux.</summary>
+        void OnDisable()
+        {
+            turnCamera?.Restore();
+            finalGoal?.Restore();
         }
 
         void CollectPresses(double now)
@@ -145,7 +237,7 @@ namespace Game.Unity.Presentation
             keyboard.CollectLanePresses(pressedLanes);
             if (autoPlay != AutoPlayMode.PerfectPlayer) return;
 
-            IReadOnlyList<Note> notes = round.Round.Notes;
+            IReadOnlyList<Note> notes = round.Notes;
             while (autoPlayNextNote < notes.Count && now >= notes[autoPlayNextNote].Time)
             {
                 pressedLanes.Add(notes[autoPlayNextNote].Lane);
@@ -156,18 +248,39 @@ namespace Game.Unity.Presentation
         void HandlePress(Lane lane)
         {
             PressResult? press = round.Press(lane);
-            if (!press.HasValue) return;
-            PressResult result = press.Value;
+            if (press.HasValue) ShowPress(lane, press.Value, Side.Player);
+        }
 
+        void ShowPress(Lane lane, PressResult result, Side side)
+        {
             if (result.ConsumedNote) track.OnJudged(result.NoteIndex, result.Judgement);
             track.Flash(lane, result.Judgement);
             hud.ShowJudgement(result.Judgement);
+            float punch = 0f;
             switch (result.Judgement)
             {
-                case Judgement.Perfect: sfx.Play(sounds.perfect, 0.7f); playerPunch = 1f; break;
-                case Judgement.Ok: sfx.Play(sounds.ok, 0.6f); playerPunch = 0.6f; break;
+                case Judgement.Perfect:
+                    sfx.Play(sounds.perfect, 0.7f);
+                    punch = 1f;
+                    // Nouvelle pose au hasard pour le rappeur dont c'est le tour ; ResetPose remet la pose de base.
+                    PoseSwitcher poses = ActorOf(side).Poses;
+                    if (poses != null) poses.ShowRandomPose();
+                    break;
+                case Judgement.Ok: sfx.Play(sounds.ok, 0.6f); punch = 0.6f; break;
                 default: sfx.Play(sounds.miss, 0.6f); break;
             }
+            if (side == Side.Player) playerPunch = Mathf.Max(playerPunch, punch);
+            else cpuPunch = Mathf.Max(cpuPunch, punch);
+        }
+
+        /// <summary>
+        /// Pose de réussite du rappeur qui a réussi son QTE (pur affichage : points et résultat sont déjà décidés).
+        /// Elle se termine seule ; le tour suivant, la séquence du but et Rejouer remettent la pose de base.
+        /// </summary>
+        void ShowSuccessPose(Side side)
+        {
+            PoseSwitcher poses = ActorOf(side).Poses;
+            if (poses != null) poses.ShowSuccessPose();
         }
 
         void UpdateCountdown(double now)
@@ -179,7 +292,7 @@ namespace Game.Unity.Presentation
             float duration = (float)secondsPerBeat;
             if (beatsLeft > 3) hud.ShowCenterMessage(RoundLabel(), Gold, duration);
             else if (beatsLeft > 0) hud.ShowCenterMessage(beatsLeft.ToString(), Color.white, duration);
-            else hud.ShowCenterMessage("Rappe !", Gold, duration);
+            else hud.ShowCenterMessage(round.ActiveSide == Side.Player ? "Rappe !" : "L'ordi rappe !", Gold, duration);
         }
 
         string RoundLabel()
@@ -189,7 +302,7 @@ namespace Game.Unity.Presentation
             return decider ? $"Round {round.RoundNumber} : décisif !" : $"Round {round.RoundNumber}";
         }
 
-        /// <summary>Les deux rappeurs bougent la tête sur le beat ; le joueur « punch » quand il touche une note.</summary>
+        /// <summary>Les deux rappeurs bougent la tête sur le beat ; celui dont c'est le tour « punch » sur ses appuis.</summary>
         void PulseActors(double now, float deltaTime)
         {
             if (double.IsInfinity(now) || secondsPerBeat <= 0) return;
@@ -197,8 +310,9 @@ namespace Game.Unity.Presentation
             float phase = (float)(beats - Math.Floor(beats));
             float beatPulse = now >= 0 ? (1f - phase) * (1f - phase) * 0.05f : 0f;
             playerPunch = Mathf.Max(0f, playerPunch - deltaTime * 5f);
+            cpuPunch = Mathf.Max(0f, cpuPunch - deltaTime * 5f);
             ApplyPulse(stage.Player, beatPulse + playerPunch * 0.08f);
-            ApplyPulse(stage.Cpu, beatPulse);
+            ApplyPulse(stage.Cpu, beatPulse + cpuPunch * 0.08f);
         }
 
         static void ApplyPulse(ActorRig actor, float amount) =>
@@ -206,29 +320,41 @@ namespace Game.Unity.Presentation
 
         IEnumerator PlayEnding()
         {
-            RoundResult result = round.Round.Result;
+            RoundResult result = round.Battle.Result;
             bool playerWins = result.Outcome == RoundOutcome.PlayerWins;
             hud.ShowBanner(playerWins ? "Tu gagnes le round !" : "L'ordi gagne le round…", playerWins ? Win : Lose);
             yield return new WaitForSeconds(1.2f);
             hud.HideBanner();
+            // Le cadrage du tour rend la main avant le crochet, le tir et le but.
+            while (!turnCamera.Released) yield return null;
 
             Scoreboard scoreboard = match.Match.Scoreboard;
-            yield return GoalSequence.Play(stage, playerWins, sfx, sounds, hud,
-                () => hud.SetScoreboard(scoreboard.PlayerGoals, scoreboard.CpuGoals, true));
+            bool decisive = match.Match.IsOver;
+            try
+            {
+                yield return GoalSequence.Play(stage, playerWins, sfx, sounds, hud, () =>
+                {
+                    hud.SetScoreboard(scoreboard.PlayerGoals, scoreboard.CpuGoals, true);
+                    if (decisive) hud.FlashScoreboard(playerWins);
+                }, decisive ? finalGoal : null);
+                // Laisse le dézoom se terminer avant d'afficher le résultat du match.
+                while (decisive && !finalGoal.Finished) yield return null;
+            }
+            finally
+            {
+                if (decisive) finalGoal.Restore();
+            }
             RoundsCompleted++;
 
-            if (match.Match.IsOver)
+            if (decisive)
             {
                 bool playerWinsMatch = match.Match.Winner == RoundOutcome.PlayerWins;
-                string score = $"{scoreboard.PlayerGoals} – {scoreboard.CpuGoals}";
-                hud.ShowBanner(playerWinsMatch ? $"Tu gagnes le match {score} !" : $"L'ordi gagne le match {score}…",
-                    playerWinsMatch ? Win : Lose);
-                hud.SetReplayVisible(true);
+                hud.ShowMatchResult(playerWinsMatch, scoreboard.PlayerGoals, scoreboard.CpuGoals);
                 IsMatchComplete = true;
                 yield break;
             }
 
-            hud.ShowBanner($"{result.PlayerScore} points contre {result.CpuScore}", Color.white);
+            hud.ShowBanner($"Toi {result.PlayerScore} points – Ordi {result.CpuScore} points", Color.white);
             yield return new WaitForSeconds(PauseBetweenRoundsSeconds);
             BeginRound();
         }

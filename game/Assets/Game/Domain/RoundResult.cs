@@ -6,14 +6,14 @@ namespace Game.Domain
         CpuWins
     }
 
-    /// <summary>Résultat d'un round terminé.</summary>
+    /// <summary>Résultat d'un round terminé : score du tour du joueur contre score du tour de l'ordinateur.</summary>
     public sealed class RoundResult
     {
         public RoundResult(int playerScore, int cpuScore)
         {
             PlayerScore = playerScore;
             CpuScore = cpuScore;
-            // Le joueur doit battre le score adverse : une égalité donne le round à l'ordinateur.
+            // Le joueur doit battre l'ordinateur : une égalité donne le round à l'ordinateur.
             Outcome = playerScore > cpuScore ? RoundOutcome.PlayerWins : RoundOutcome.CpuWins;
         }
 

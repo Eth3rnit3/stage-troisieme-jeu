@@ -158,7 +158,11 @@ MonoBehaviour:
   okPoints: 50
   qteBonus: 300
   qteDurationSeconds: 1.2
-  cpuScore: 1100
+  cpuPerfectChance: 0.55
+  cpuOkChance: 0.3
+  cpuQteChance: 0.7
+  pauseBetweenTurnsSeconds: 1.5
+  cpuSeed: 0
   beatClip: {fileID: 0}
   beatVolume: 0.8
   sounds:
@@ -169,12 +173,12 @@ MonoBehaviour:
     ballKick: {fileID: 0}
     goal: {fileID: 0}
   visuals:
-    pitchPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea020, type: 3}
-    playerPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea120, type: 3}
-    cpuPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea220, type: 3}
+    pitchPrefab: {fileID: 100001, guid: 7b238da2d8754ac2a0fb026ea36b2d7d, type: 3}
+    playerPrefab: {fileID: 100001, guid: f159bd95a7284e9fb7d1b33553fd1582, type: 3}
+    cpuPrefab: {fileID: 100001, guid: bf7ab2db69f24c34ba353b2e4f54600a, type: 3}
     micPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea320, type: 3}
-    ballPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea420, type: 3}
-    goalPrefab: {fileID: 100001, guid: e32e0bb375f04d04943e135523fea520, type: 3}
+    ballPrefab: {fileID: 100001, guid: 3bb7747f84f948dfbc1f30d7bb4aba04, type: 3}
+    goalPrefab: {fileID: 100001, guid: 2cf5e5f9b7d54dbe9f901eb89bf33928, type: 3}
     uiFont: {fileID: 0}
     playerColor: {r: 0.15, g: 0.45, b: 1, a: 1}
     cpuColor: {r: 0.95, g: 0.25, b: 0.25, a: 1}

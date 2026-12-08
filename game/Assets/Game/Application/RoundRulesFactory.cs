@@ -20,8 +20,7 @@ namespace Game.Application
                 new TimingWindows(settings.PerfectWindowSeconds, settings.OkWindowSeconds),
                 new ScoringRules(settings.PerfectPoints, settings.OkPoints, settings.QteBonus),
                 qteStart,
-                settings.QteDurationSeconds,
-                settings.CpuScore);
+                settings.QteDurationSeconds);
         }
     }
 }

@@ -6,9 +6,10 @@ namespace Game.Unity.Presentation
     public sealed class StageView
     {
         public const float GroundY = -3.4f;
-        public const float BallRadius = 0.18f;
+        public const float BallRadius = 0.35f;
         public const float BallRestY = GroundY + BallRadius;
-        const float ActorDistanceFromCenter = 2.6f;
+        // Écartés pour laisser la piste de notes au centre entre les deux rappeurs (grands sprites).
+        const float ActorDistanceFromCenter = 3.9f;
         const float GoalDistanceFromCenter = 7.0f;
 
         public ActorRig Player { get; private set; }

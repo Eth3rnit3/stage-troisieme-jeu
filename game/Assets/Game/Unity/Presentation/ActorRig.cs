@@ -11,13 +11,15 @@ namespace Game.Unity.Presentation
         public const string MicAnchorName = "MainMicro";
         public const string FootAnchorName = "Pied";
 
-        ActorRig(Transform root, Transform visual, Transform micAnchor, Transform footAnchor, int facing)
+        ActorRig(Transform root, Transform visual, Transform micAnchor, Transform footAnchor, int facing,
+            PoseSwitcher poses)
         {
             Root = root;
             Visual = visual;
             MicAnchor = micAnchor;
             FootAnchor = footAnchor;
             Facing = facing;
+            Poses = poses;
         }
 
         public Transform Root { get; }
@@ -27,12 +29,16 @@ namespace Game.Unity.Presentation
         public Transform FootAnchor { get; }
         /// <summary>+1 regarde vers la droite, -1 vers la gauche.</summary>
         public int Facing { get; }
+        /// <summary>Poses du sprite (changement sur « Parfait ») ; null si le prefab n'a pas de PoseSwitcher (forme provisoire).</summary>
+        public PoseSwitcher Poses { get; }
 
+        /// <summary>Position, échelle et sprite de base (pieds au sol) : début de tour, avant le crochet, le tir et le but.</summary>
         public void ResetPose()
         {
             Visual.localPosition = Vector3.zero;
             Visual.localRotation = Quaternion.identity;
             Visual.localScale = new Vector3(Facing, 1f, 1f);
+            if (Poses != null) Poses.ShowBasePose();
         }
 
         public static ActorRig Create(Transform parent, string name, GameObject prefab, GameObject micPrefab,
@@ -64,7 +70,8 @@ namespace Game.Unity.Presentation
             if (micPrefab != null) Object.Instantiate(micPrefab, micAnchor, false);
             else BuildPlaceholderMic(micAnchor);
 
-            return new ActorRig(root, visual, micAnchor, footAnchor, facing);
+            PoseSwitcher poses = visual.GetComponentInChildren<PoseSwitcher>(true);
+            return new ActorRig(root, visual, micAnchor, footAnchor, facing, poses);
         }
 
         static void BuildPlaceholderBody(Transform visual, Color jersey)

@@ -4,73 +4,124 @@ using UnityEngine;
 
 namespace Game.Unity.Presentation
 {
-    /// <summary>Piste de notes : les flèches descendent vers la ligne de frappe au rythme du beat.</summary>
+    /// <summary>
+    /// Piste de notes, style de la maquette : panneau bleu nuit translucide aux coins arrondis, 4 cibles en haut
+    /// (cercle fin et flèche blanche), notes lumineuses avec halo et traînée qui MONTENT vers les cibles au rythme du beat.
+    /// La couleur des notes est celle du rappeur dont c'est le tour (cyan pour le joueur, orange pour l'ordi).
+    /// </summary>
     public sealed class NoteTrackView
     {
-        public const float HitLineY = 0.3f;
-        const float TopY = 3.5f;
+        /// <summary>Hauteur des cibles (ligne de frappe), en haut de la piste.</summary>
+        public const float HitLineY = 2.85f;
+        /// <summary>Bas de la piste : les notes y apparaissent.</summary>
+        public const float BottomY = -2.6f;
+        const float TopY = 3.45f;
         const float UnitsPerSecond = 3.2f;
-        const float LaneSpacing = 1.05f;
-        const float ArrowSize = 0.7f;
+        const float LaneSpacing = 0.82f;
+        const float ReceptorSize = 0.72f;
+        const float ReceptorArrowSize = 0.44f;
+        const float NoteArrowSize = 0.6f;
+        const float GlowSize = 1.35f;
+        const float TrailWidth = 0.3f;
+        const float TrailLength = 1.7f;
+        const float FadeInHeight = 0.9f;
 
-        static readonly Color[] LaneColors =
+        public static readonly Color PlayerNoteColor = new Color(0.12f, 0.85f, 1f);
+        public static readonly Color CpuNoteColor = new Color(1f, 0.45f, 0.13f);
+
+        static readonly Color PanelColor = new Color(0.03f, 0.07f, 0.17f, 0.72f);
+        static readonly Color SeparatorColor = new Color(1f, 1f, 1f, 0.14f);
+        static readonly Color ReceptorIdle = new Color(1f, 1f, 1f, 0.9f);
+        static readonly Color MissedNote = new Color(0.5f, 0.52f, 0.56f, 0.7f);
+        static readonly Color MissFlash = new Color(1f, 0.3f, 0.3f);
+
+        /// <summary>Une note à l'écran : flèche pleine, halo et traînée.</summary>
+        sealed class NoteVisual
         {
-            new Color(0.78f, 0.4f, 1f),
-            new Color(0.25f, 0.8f, 1f),
-            new Color(0.35f, 0.95f, 0.4f),
-            new Color(1f, 0.4f, 0.4f),
-        };
-
-        static readonly Color ReceptorIdle = new Color(1f, 1f, 1f, 0.35f);
-        static readonly Color MissedNote = new Color(0.45f, 0.45f, 0.45f, 0.7f);
+            public Transform Root;
+            public SpriteRenderer Arrow;
+            public SpriteRenderer Glow;
+            public SpriteRenderer Trail;
+            public bool Missed;
+        }
 
         readonly GameObject root;
         readonly IReadOnlyList<Note> notes;
-        readonly SpriteRenderer[] noteRenderers;
+        readonly Color noteColor;
+        readonly NoteVisual[] noteVisuals;
         readonly bool[] hit;
-        readonly SpriteRenderer[] receptors = new SpriteRenderer[4];
+        readonly SpriteRenderer[] receptorRings = new SpriteRenderer[4];
+        readonly SpriteRenderer[] receptorArrows = new SpriteRenderer[4];
+        readonly SpriteRenderer[] receptorGlows = new SpriteRenderer[4];
         readonly float[] receptorFlash = new float[4];
         readonly Color[] receptorFlashColor = new Color[4];
 
-        public NoteTrackView(Transform parent, IReadOnlyList<Note> notes)
+        public NoteTrackView(Transform parent, IReadOnlyList<Note> notes, Color noteColor)
         {
             this.notes = notes;
+            this.noteColor = noteColor;
             root = new GameObject("PisteDeNotes");
             root.transform.SetParent(parent, false);
 
             float width = LaneSpacing * 4f + 0.3f;
-            float bottom = HitLineY - 0.6f;
-            float top = TopY + 0.4f;
-            ShapeFactory.Add(root.transform, "Fond", ShapeFactory.Square, new Color(0.015f, 0.045f, 0.08f, 0.68f),
-                new Vector2(width, top - bottom), new Vector2(0f, (top + bottom) * 0.5f), 30);
-            ShapeFactory.Add(root.transform, "LigneDeFrappe", ShapeFactory.Square, new Color(1f, 1f, 1f, 0.5f),
-                new Vector2(width, 0.04f), new Vector2(0f, HitLineY), 31);
+            ShapeFactory.AddSliced(root.transform, "Panneau", ShapeFactory.RoundedRect, PanelColor,
+                new Vector2(width, TopY - BottomY), new Vector2(0f, (TopY + BottomY) * 0.5f), 30);
+            for (int i = 1; i < 4; i++)
+                ShapeFactory.Add(root.transform, "Separateur" + i, ShapeFactory.Square, SeparatorColor,
+                    new Vector2(0.025f, TopY - BottomY - 0.5f), new Vector2((i - 2f) * LaneSpacing, (TopY + BottomY) * 0.5f), 31);
 
             for (int lane = 0; lane < 4; lane++)
             {
                 var position = new Vector2(LaneX((Lane)lane), HitLineY);
-                ShapeFactory.Add(root.transform, "Cadre_" + (Lane)lane, ShapeFactory.Square,
-                    new Color(0.35f, 0.57f, 0.68f, 0.9f), new Vector2(.88f, .84f), position, 32);
-                ShapeFactory.Add(root.transform, "Touche_" + (Lane)lane, ShapeFactory.Square,
-                    new Color(0.035f, 0.085f, 0.13f), new Vector2(.82f, .78f), position, 33);
-                receptors[lane] = ShapeFactory.Add(root.transform, "Cible_" + (Lane)lane, ShapeFactory.Arrow, ReceptorIdle,
-                    Vector2.one * ArrowSize, position, 34, LaneRotation((Lane)lane));
+                receptorGlows[lane] = ShapeFactory.Add(root.transform, "Lueur_" + (Lane)lane, ShapeFactory.Glow, Color.clear,
+                    Vector2.one * GlowSize, position, 32);
+                receptorRings[lane] = ShapeFactory.Add(root.transform, "Cible_" + (Lane)lane, ShapeFactory.Ring, ReceptorIdle,
+                    Vector2.one * ReceptorSize, position, 33);
+                receptorArrows[lane] = ShapeFactory.Add(root.transform, "FlecheCible_" + (Lane)lane, ShapeFactory.ThinArrow, ReceptorIdle,
+                    Vector2.one * ReceptorArrowSize, position, 34, LaneRotation((Lane)lane));
             }
 
-            noteRenderers = new SpriteRenderer[notes.Count];
+            noteVisuals = new NoteVisual[notes.Count];
             hit = new bool[notes.Count];
             for (int i = 0; i < notes.Count; i++)
             {
                 Lane lane = notes[i].Lane;
-                noteRenderers[i] = ShapeFactory.Add(root.transform, "Note_" + i, ShapeFactory.Arrow, LaneColors[(int)lane],
-                    Vector2.one * ArrowSize, new Vector2(LaneX(lane), TopY + 1f), 35, LaneRotation(lane));
-                noteRenderers[i].gameObject.SetActive(false);
+                var noteRoot = new GameObject("Note_" + i).transform;
+                noteRoot.SetParent(root.transform, false);
+                noteRoot.localPosition = new Vector3(LaneX(lane), BottomY, 0f);
+                noteVisuals[i] = new NoteVisual
+                {
+                    Root = noteRoot,
+                    Trail = ShapeFactory.Add(noteRoot, "Trainee", ShapeFactory.Trail, noteColor,
+                        new Vector2(TrailWidth, TrailLength), new Vector2(0f, -0.1f), 35),
+                    Glow = ShapeFactory.Add(noteRoot, "Halo", ShapeFactory.Glow, noteColor,
+                        Vector2.one * GlowSize, Vector2.zero, 36),
+                    Arrow = ShapeFactory.Add(noteRoot, "Fleche", ShapeFactory.Arrow, noteColor,
+                        Vector2.one * NoteArrowSize, Vector2.zero, 37, LaneRotation(lane)),
+                };
+                noteRoot.gameObject.SetActive(false);
             }
         }
 
         public static float LaneX(Lane lane) => ((int)lane - 1.5f) * LaneSpacing;
 
-        /// <summary>Le triangle de base pointe vers le haut ; on le tourne selon la flèche.</summary>
+        /// <summary>
+        /// Encombrement total de la piste (panneau, cibles, halos des cibles et des notes), en coordonnées locales.
+        /// Sert à placer l'interface sans jamais recouvrir la piste.
+        /// </summary>
+        public static readonly Rect Extent = Rect.MinMaxRect(
+            -1.5f * LaneSpacing - GlowSize * 0.5f, BottomY - GlowSize * 0.5f,
+            1.5f * LaneSpacing + GlowSize * 0.5f, TopY + GlowSize * 0.5f);
+
+        /// <summary>Rectangle de la piste à l'écran (pixels de <paramref name="camera"/>).</summary>
+        public Rect ScreenRect(Camera camera)
+        {
+            Vector3 a = camera.WorldToScreenPoint(root.transform.TransformPoint(Extent.min));
+            Vector3 b = camera.WorldToScreenPoint(root.transform.TransformPoint(Extent.max));
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        /// <summary>Les flèches de base pointent vers le haut ; on les tourne selon la touche.</summary>
         static float LaneRotation(Lane lane)
         {
             switch (lane)
@@ -82,10 +133,18 @@ namespace Game.Unity.Presentation
             }
         }
 
-        /// <summary>Supprime la piste (fin du round).</summary>
+        /// <summary>Supprime la piste (fin du tour).</summary>
         public void Destroy()
         {
             if (root != null) Object.Destroy(root);
+        }
+
+        /// <summary>Déplace la piste horizontalement.</summary>
+        public void SetX(float x)
+        {
+            Vector3 position = root.transform.localPosition;
+            position.x = x;
+            root.transform.localPosition = position;
         }
 
         public void SetVisible(bool visible)
@@ -95,34 +154,56 @@ namespace Game.Unity.Presentation
 
         public void OnJudged(int noteIndex, Judgement judgement)
         {
-            if (judgement == Judgement.Miss) noteRenderers[noteIndex].color = MissedNote;
+            if (judgement == Judgement.Miss) noteVisuals[noteIndex].Missed = true;
             else hit[noteIndex] = true;
         }
 
         public void Flash(Lane lane, Judgement judgement)
         {
             receptorFlash[(int)lane] = 1f;
-            receptorFlashColor[(int)lane] = judgement == Judgement.Miss ? new Color(1f, 0.3f, 0.3f) : LaneColors[(int)lane];
+            receptorFlashColor[(int)lane] = judgement == Judgement.Miss ? MissFlash : noteColor;
         }
 
         public void Render(double now, float deltaTime)
         {
             for (int i = 0; i < notes.Count; i++)
             {
-                SpriteRenderer renderer = noteRenderers[i];
-                float y = HitLineY + (float)(notes[i].Time - now) * UnitsPerSecond;
-                bool visible = !hit[i] && y <= TopY + 0.4f && y >= HitLineY - 1.2f;
-                if (renderer.gameObject.activeSelf != visible) renderer.gameObject.SetActive(visible);
-                if (visible) renderer.transform.localPosition = new Vector3(LaneX(notes[i].Lane), y, 0f);
+                NoteVisual note = noteVisuals[i];
+                // Les notes montent : sous la ligne de frappe avant leur instant, au-dessus après.
+                float y = HitLineY - (float)(notes[i].Time - now) * UnitsPerSecond;
+                bool visible = !hit[i] && y >= BottomY && y <= TopY - 0.15f;
+                if (note.Root.gameObject.activeSelf != visible) note.Root.gameObject.SetActive(visible);
+                if (!visible) continue;
+
+                note.Root.localPosition = new Vector3(LaneX(notes[i].Lane), y, 0f);
+                float fade = Mathf.Clamp01((y - BottomY) / FadeInHeight);
+                if (y > HitLineY) fade *= Mathf.Clamp01((TopY - 0.15f - y) / 0.35f);
+                Color body = note.Missed ? MissedNote : noteColor;
+                // Cœur de la flèche légèrement éclairci : effet lumineux.
+                Color core = note.Missed ? body : Color.Lerp(noteColor, Color.white, 0.22f);
+                note.Arrow.color = WithAlpha(core, body.a * fade);
+                note.Glow.color = WithAlpha(body, (note.Missed ? 0.15f : 0.85f) * fade);
+                note.Trail.color = WithAlpha(body, (note.Missed ? 0.25f : 0.8f) * fade);
             }
 
             for (int lane = 0; lane < 4; lane++)
             {
                 receptorFlash[lane] = Mathf.Max(0f, receptorFlash[lane] - deltaTime * 5f);
                 float flash = receptorFlash[lane];
-                receptors[lane].color = Color.Lerp(ReceptorIdle, receptorFlashColor[lane], flash);
-                receptors[lane].transform.localScale = Vector3.one * ArrowSize * (1f + 0.3f * flash);
+                Color color = Color.Lerp(ReceptorIdle, receptorFlashColor[lane], flash);
+                receptorRings[lane].color = color;
+                receptorArrows[lane].color = color;
+                receptorGlows[lane].color = WithAlpha(receptorFlashColor[lane], 0.8f * flash);
+                float scale = 1f + 0.18f * flash;
+                receptorRings[lane].transform.localScale = Vector3.one * ReceptorSize * scale;
+                receptorArrows[lane].transform.localScale = Vector3.one * ReceptorArrowSize * scale;
             }
+        }
+
+        static Color WithAlpha(Color color, float alpha)
+        {
+            color.a = alpha;
+            return color;
         }
     }
 }

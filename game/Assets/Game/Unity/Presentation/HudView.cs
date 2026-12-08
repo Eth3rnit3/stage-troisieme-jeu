@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Game.Unity.Presentation
 {
     /// <summary>
-    /// Interface provisoire (uGUI créé au lancement) : tableau des buts, points, jugement, QTE, bandeau et bouton Rejouer.
+    /// Interface provisoire (uGUI créé au lancement) : tableau des buts, points des deux rappeurs, jugement, QTE, bandeau et bouton Rejouer.
     /// </summary>
     public sealed class HudView
     {
@@ -13,8 +13,32 @@ namespace Game.Unity.Presentation
         static readonly Color OkColor = new Color(0.45f, 0.85f, 1f);
         static readonly Color MissColor = new Color(1f, 0.35f, 0.35f);
 
+        /// <summary>
+        /// Bandeau de début de tour (« À toi ! », « Au tour de l'ordi ») : du côté du rappeur actif, centré entre
+        /// le bord de l'écran et la piste de notes, à cette hauteur au-dessus du centre (unités du canevas 1920 × 1080) :
+        /// au-dessus de la tête des rappeurs et sous le tableau des buts. Il ne recouvre ainsi ni la piste ni le tableau.
+        /// </summary>
+        const float TurnBannerY = 300f;
+        const int TurnBannerFontSize = 68;
+        /// <summary>Bandeau central (fin de round, « BUT ! ») : la piste est alors cachée.</summary>
+        static readonly Vector2 CenterBannerPosition = new Vector2(0f, 300f);
+        static readonly Vector2 CenterBannerSize = new Vector2(1600f, 140f);
+        const int CenterBannerFontSize = 84;
+        /// <summary>Échelle maximale du bandeau pendant son « punch » d'apparition.</summary>
+        public const float BannerMaxScale = 1.3f;
+
         readonly Font font;
+        readonly Canvas canvas;
+        readonly RectTransform board;
+        bool turnBannerOnLeft;
+        bool turnBannerActive;
         readonly Text scoreboard;
+        readonly Image scoreFlash;
+        readonly Text resultTitle;
+        readonly Text resultScore;
+        readonly GameObject resultGroup;
+        static readonly Color PlayerAccent = new Color(.12f, .85f, 1f);
+        static readonly Color CpuAccent = new Color(1f, .40f, .13f);
         readonly Text playerPoints;
         readonly Text target;
         readonly Text center;
@@ -23,7 +47,11 @@ namespace Game.Unity.Presentation
         readonly GameObject qteGroup;
         readonly Text qteText;
         readonly RectTransform qteFill;
-        readonly GameObject replayGroup;
+        readonly Image screenFlash;
+        readonly Text bigGoal;
+
+        float bigGoalTimer;
+        float bigGoalAge;
 
         float centerTimer;
         float centerPunch;
@@ -38,7 +66,7 @@ namespace Game.Unity.Presentation
 
             var canvasGo = new GameObject("Interface", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.transform.SetParent(parent, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 10;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
@@ -48,13 +76,14 @@ namespace Game.Unity.Presentation
             Transform ui = canvasGo.transform;
 
             var top = new Vector2(0.5f, 1f);
-            RectTransform board = CreatePanel(ui, "Tableau", top, top, new Vector2(0f, -16f), new Vector2(560f, 92f), new Color(0.04f, 0.08f, 0.13f, 0.96f));
+            // Tableau de la maquette : bandeau bleu nuit en parallélogramme, liseré cyan incliné à gauche, orange à droite.
+            board = CreatePanel(ui, "Tableau", top, top, new Vector2(0f, -14f), BoardSize, Color.clear);
             var boardCenter = new Vector2(.5f, .5f);
-            CreatePanel(board, "AccentJoueur", boardCenter, boardCenter, new Vector2(-270f, 0f),
-                new Vector2(5f, 64f), new Color(.12f, .85f, 1f));
-            CreatePanel(board, "AccentOrdi", boardCenter, boardCenter, new Vector2(270f, 0f),
-                new Vector2(5f, 64f), new Color(1f, .40f, .13f));
-            scoreboard = CreateText(board, "Score", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 92f), 52, Color.white, TextAnchor.MiddleCenter);
+            CreateBoardImage(board, "Fond", BoardShape(0), BoardColor);
+            scoreFlash = CreateBoardImage(board, "Flash", BoardShape(0), Color.clear);
+            CreateBoardImage(board, "AccentJoueur", BoardShape(-1), PlayerAccent);
+            CreateBoardImage(board, "AccentOrdi", BoardShape(1), CpuAccent);
+            scoreboard = CreateText(board, "Score", boardCenter, boardCenter, Vector2.zero, BoardSize, 50, Color.white, TextAnchor.MiddleCenter);
 
             playerPoints = CreateText(ui, "PointsJoueur", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -28f), new Vector2(620f, 60f), 40, Color.white, TextAnchor.UpperLeft);
             target = CreateText(ui, "ScoreAdverse", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -28f), new Vector2(620f, 60f), 40, Color.white, TextAnchor.UpperRight);
@@ -62,7 +91,7 @@ namespace Game.Unity.Presentation
             var middle = new Vector2(0.5f, 0.5f);
             center = CreateText(ui, "Jugement", middle, middle, new Vector2(0f, -90f), new Vector2(900f, 120f), 76, Color.white, TextAnchor.MiddleCenter);
             bonus = CreateText(ui, "Bonus", middle, middle, new Vector2(0f, 40f), new Vector2(900f, 90f), 56, PerfectColor, TextAnchor.MiddleCenter);
-            banner = CreateText(ui, "Bandeau", middle, middle, new Vector2(0f, 300f), new Vector2(1600f, 140f), 84, Color.white, TextAnchor.MiddleCenter);
+            banner = CreateText(ui, "Bandeau", middle, middle, CenterBannerPosition, CenterBannerSize, CenterBannerFontSize, Color.white, TextAnchor.MiddleCenter);
 
             qteGroup = new GameObject("QTE", typeof(RectTransform));
             qteGroup.transform.SetParent(ui, false);
@@ -75,42 +104,79 @@ namespace Game.Unity.Presentation
             qteFill = CreatePanel(qteGroup.transform, "Jauge", middle, new Vector2(0f, 0.5f), new Vector2(-255f, -85f), new Vector2(510f, 18f), PerfectColor);
             qteGroup.SetActive(false);
 
-            replayGroup = new GameObject("BoutonRejouer", typeof(RectTransform), typeof(Image), typeof(Button));
-            replayGroup.transform.SetParent(ui, false);
+            bigGoal = CreateText(ui, "GrosBut", middle, middle, new Vector2(0f, 60f), new Vector2(1600f, 300f), 230, Color.white, TextAnchor.MiddleCenter);
+            bigGoal.GetComponent<Outline>().effectDistance = new Vector2(8f, -8f);
+            bigGoal.text = string.Empty;
+            screenFlash = CreatePanel(ui, "FlashEcran", middle, middle, Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0f)).GetComponent<Image>();
+            var flashRect = screenFlash.rectTransform;
+            flashRect.anchorMin = Vector2.zero;
+            flashRect.anchorMax = Vector2.one;
+            flashRect.offsetMin = flashRect.offsetMax = Vector2.zero;
+
+            var shade = CreatePanel(ui, "FinDuMatch", middle, middle, Vector2.zero, Vector2.zero,
+                new Color(.015f, .026f, .045f, .64f));
+            shade.anchorMin = Vector2.zero;
+            shade.anchorMax = Vector2.one;
+            shade.offsetMin = shade.offsetMax = Vector2.zero;
+            resultGroup = shade.gameObject;
+            var card = CreatePanel(shade, "Resultat", middle, middle, Vector2.zero,
+                new Vector2(580f, 352f), new Color(.04f, .08f, .13f, .98f));
+            resultTitle = CreateText(card, "Verdict", middle, middle, new Vector2(0f, 104f),
+                new Vector2(540f, 94f), 72, PlayerAccent, TextAnchor.MiddleCenter);
+            resultScore = CreateText(card, "ScoreFinal", middle, middle, new Vector2(0f, 8f),
+                new Vector2(540f, 84f), 58, Color.white, TextAnchor.MiddleCenter);
+
+            var replayGroup = new GameObject("BoutonRejouer", typeof(RectTransform), typeof(Image), typeof(Button));
+            replayGroup.transform.SetParent(card, false);
             var replayRect = (RectTransform)replayGroup.transform;
             replayRect.anchorMin = replayRect.anchorMax = middle;
-            replayRect.anchoredPosition = new Vector2(0f, 140f);
+            replayRect.anchoredPosition = new Vector2(0f, -100f);
             replayRect.sizeDelta = new Vector2(380f, 110f);
             var replayImage = replayGroup.GetComponent<Image>();
             replayImage.color = new Color(1f, 0.55f, 0.1f);
             ReplayButton = replayGroup.GetComponent<Button>();
             ReplayButton.targetGraphic = replayImage;
             CreateText(replayGroup.transform, "Texte", middle, middle, Vector2.zero, new Vector2(380f, 110f), 56, Color.white, TextAnchor.MiddleCenter).text = "Rejouer";
-            replayGroup.SetActive(false);
+            resultGroup.SetActive(false);
 
             center.text = bonus.text = banner.text = string.Empty;
             SetScoreboard(0, 0, false);
             SetPlayerPoints(0);
+            SetCpuPoints(0);
         }
 
         public Button ReplayButton { get; }
-        public bool ReplayVisible => replayGroup.activeSelf;
+        public bool ReplayVisible => resultGroup.activeSelf;
         public int DisplayedPlayerGoals { get; private set; }
         public int DisplayedCpuGoals { get; private set; }
         public string ScoreboardText => scoreboard.text;
         public string BannerText => banner.text;
+        public RectTransform BannerRect => banner.rectTransform;
+        public RectTransform ScoreboardRect => board;
+        public string BigGoalText => bigGoal.text;
+        public float ScreenFlashAlpha => screenFlash.color.a;
 
         public void SetScoreboard(int playerGoals, int cpuGoals, bool punch)
         {
             DisplayedPlayerGoals = playerGoals;
             DisplayedCpuGoals = cpuGoals;
-            scoreboard.text = $"TOI  {playerGoals} – {cpuGoals}  ORDI";
+            scoreboard.text = $"TOI   {playerGoals} - {cpuGoals}   ORDI";
             if (punch) scoreboardPunch = 1f;
         }
 
         public void SetPlayerPoints(int points) => playerPoints.text = $"Tes points : {points}";
 
-        public void SetTarget(int cpuScore) => target.text = $"Score à battre : {cpuScore}";
+        public void SetCpuPoints(int points) => target.text = $"Points de l'ordi : {points}";
+
+        public string PlayerPointsText => playerPoints.text;
+        public string CpuPointsText => target.text;
+
+        /// <summary>Met en avant les points du rappeur dont c'est le tour.</summary>
+        public void SetActiveSide(bool playerTurn)
+        {
+            playerPoints.color = playerTurn ? PlayerAccent : new Color(1f, 1f, 1f, 0.55f);
+            target.color = playerTurn ? new Color(1f, 1f, 1f, 0.55f) : CpuAccent;
+        }
 
         public void ShowJudgement(Judgement judgement)
         {
@@ -148,16 +214,90 @@ namespace Game.Unity.Presentation
             bonusTimer = 1.5f;
         }
 
+        /// <summary>Bandeau au centre, en haut (fin de round, but) : à utiliser quand la piste est cachée.</summary>
         public void ShowBanner(string message, Color color)
+        {
+            turnBannerActive = false;
+            banner.fontSize = CenterBannerFontSize;
+            banner.rectTransform.sizeDelta = CenterBannerSize;
+            banner.rectTransform.anchoredPosition = CenterBannerPosition;
+            SetBanner(message, color);
+        }
+
+        /// <summary>
+        /// Bandeau de début de tour, du côté du rappeur actif (<paramref name="playerSide"/> : à gauche).
+        /// Sa position est fixée à chaque frame par <see cref="PlaceTurnBanner"/>.
+        /// </summary>
+        public void ShowTurnBanner(string message, Color color, bool playerSide)
+        {
+            turnBannerActive = true;
+            turnBannerOnLeft = playerSide;
+            banner.fontSize = TurnBannerFontSize;
+            SetBanner(message, color);
+            // Rectangle ajusté au texte (contour compris) : c'est l'encombrement réel du bandeau.
+            float outline = 2f * Mathf.Abs(banner.GetComponent<Outline>().effectDistance.x);
+            banner.rectTransform.sizeDelta = new Vector2(banner.preferredWidth + outline, banner.preferredHeight + outline);
+        }
+
+        /// <summary>
+        /// Centre le bandeau de tour entre le bord de l'écran et la piste (<paramref name="trackScreenRect"/>, en pixels
+        /// de la caméra du jeu), du côté du rappeur actif. La piste étant toujours entre les deux rappeurs, ce côté est libre.
+        /// </summary>
+        public void PlaceTurnBanner(Rect trackScreenRect)
+        {
+            if (!turnBannerActive) return;
+            var canvasRect = (RectTransform)canvas.transform;
+            Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var edge = new Vector2(turnBannerOnLeft ? trackScreenRect.xMin : trackScreenRect.xMax, trackScreenRect.center.y);
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, edge, uiCamera, out Vector2 local)) return;
+            Rect bounds = canvasRect.rect;
+            float x = turnBannerOnLeft ? (bounds.xMin + local.x) * 0.5f : (local.x + bounds.xMax) * 0.5f;
+            banner.rectTransform.anchoredPosition = new Vector2(x, TurnBannerY);
+        }
+
+        public void HideBanner()
+        {
+            banner.text = string.Empty;
+            turnBannerActive = false;
+        }
+
+        void SetBanner(string message, Color color)
         {
             banner.text = message;
             banner.color = color;
             bannerPunch = 1f;
         }
 
-        public void HideBanner() => banner.text = string.Empty;
+        public void HideMatchResult() => resultGroup.SetActive(false);
 
-        public void SetReplayVisible(bool visible) => replayGroup.SetActive(visible);
+        public void FlashScoreboard(bool playerScored)
+        {
+            Color color = playerScored ? PlayerAccent : CpuAccent;
+            color.a = .65f;
+            scoreFlash.color = color;
+        }
+
+        /// <summary>Flash blanc plein écran qui s'efface en une demi-seconde.</summary>
+        public void FlashScreen() => screenFlash.color = Color.white;
+
+        /// <summary>Gros texte animé au centre de l'écran (but décisif).</summary>
+        public void ShowBigGoal(string message, Color color, float duration)
+        {
+            bigGoal.text = message;
+            bigGoal.color = color;
+            bigGoalTimer = duration;
+            bigGoalAge = 0f;
+        }
+
+        public void ShowMatchResult(bool playerWon, int playerGoals, int cpuGoals)
+        {
+            HideBanner();
+            bigGoal.text = string.Empty;
+            resultTitle.text = playerWon ? "VICTOIRE" : "DÉFAITE";
+            resultTitle.color = playerWon ? PlayerAccent : CpuAccent;
+            resultScore.text = $"{playerGoals} – {cpuGoals}";
+            resultGroup.SetActive(true);
+        }
 
         public static Color ColorFor(Judgement judgement) =>
             judgement == Judgement.Perfect ? PerfectColor : judgement == Judgement.Ok ? OkColor : MissColor;
@@ -179,13 +319,87 @@ namespace Game.Unity.Presentation
             bonus.color = bonusColor;
 
             scoreboardPunch = Mathf.Max(0f, scoreboardPunch - deltaTime * 2f);
+            Color flash = scoreFlash.color;
+            if (flash.a > 0f)
+            {
+                flash.a = Mathf.MoveTowards(flash.a, 0f, deltaTime * 1.5f);
+                scoreFlash.color = flash;
+            }
             scoreboard.transform.localScale = Vector3.one * (1f + 0.4f * scoreboardPunch);
 
+            Color screen = screenFlash.color;
+            if (screen.a > 0f)
+            {
+                screen.a = Mathf.MoveTowards(screen.a, 0f, deltaTime * 2f);
+                screenFlash.color = screen;
+            }
+
+            if (bigGoal.text.Length > 0)
+            {
+                bigGoalAge += deltaTime;
+                bigGoalTimer -= deltaTime;
+                // Arrive en grand, rebondit à sa taille, oscille, puis s'efface.
+                float arrive = Mathf.Clamp01(bigGoalAge / 0.35f);
+                float overshoot = 1f + 1.6f * (1f - arrive) * (1f - arrive) + 0.12f * Mathf.Sin(bigGoalAge * 18f) * Mathf.Exp(-bigGoalAge * 4f);
+                bigGoal.transform.localScale = Vector3.one * overshoot;
+                bigGoal.transform.localRotation = Quaternion.Euler(0f, 0f, 4f * Mathf.Sin(bigGoalAge * 9f));
+                Color goalColor = bigGoal.color;
+                goalColor.a = Mathf.Clamp01(bigGoalTimer / 0.3f);
+                bigGoal.color = goalColor;
+                if (bigGoalTimer <= 0f) bigGoal.text = string.Empty;
+            }
+
             bannerPunch = Mathf.Max(0f, bannerPunch - deltaTime * 4f);
-            banner.transform.localScale = Vector3.one * (1f + 0.3f * bannerPunch);
+            banner.transform.localScale = Vector3.one * Mathf.Lerp(1f, BannerMaxScale, bannerPunch);
 
             if (qteGroup.activeSelf)
                 qteText.transform.localScale = Vector3.one * (1f + 0.08f * Mathf.Sin(time * 20f));
+        }
+
+        static readonly Vector2 BoardSize = new Vector2(600f, 88f);
+        static readonly Color BoardColor = new Color(0.02f, 0.045f, 0.11f, 0.96f);
+        const float BoardSlant = 30f;
+        const float BoardMargin = 26f;
+        static readonly Sprite[] boardShapes = new Sprite[3];
+
+        /// <summary>
+        /// Masques du tableau, à la taille exacte du bandeau : 0 = parallélogramme du fond,
+        /// -1 = liseré parallèle au bord gauche (à l'extérieur), 1 = liseré parallèle au bord droit.
+        /// </summary>
+        static Sprite BoardShape(int part)
+        {
+            if (boardShapes[part + 1] != null) return boardShapes[part + 1];
+            int width = (int)BoardSize.x;
+            int height = (int)BoardSize.y;
+            boardShapes[part + 1] = ShapeFactory.CreateMask("Tableau" + part, width, height, (x, y) =>
+            {
+                float t = (y + 0.5f) / height;
+                float px = x + 0.5f;
+                float left = BoardMargin + BoardSlant * t;
+                float right = width - BoardMargin - BoardSlant + BoardSlant * t;
+                switch (part)
+                {
+                    case 0: return Mathf.Min(px - left, right - px) + 0.5f;
+                    case -1: return 3f - Mathf.Abs(px - (left - 13f)) + 0.5f;
+                    default: return 3f - Mathf.Abs(px - (right + 13f)) + 0.5f;
+                }
+            }, new Vector2(0.5f, 0.5f), 100f, Vector4.zero);
+            return boardShapes[part + 1];
+        }
+
+        static Image CreateBoardImage(RectTransform board, string name, Sprite sprite, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(board, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var image = go.GetComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
         }
 
         RectTransform CreatePanel(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size, Color color)

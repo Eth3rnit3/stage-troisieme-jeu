@@ -1,3 +1,5 @@
+using Game.Domain;
+
 namespace Game.Application
 {
     /// <summary>Réglages d'un round, modifiables depuis l'Inspecteur Unity puis transmis tels quels.</summary>
@@ -17,12 +19,17 @@ namespace Game.Application
         public int PerfectPoints = 100;
         public int OkPoints = 50;
         public int QteBonus = 300;
-        /// <summary>Score fixe de l'ordinateur, à battre strictement.</summary>
-        public int CpuScore = 1100;
+        /// <summary>Niveau de l'ordinateur : part des notes en Parfait, en OK (le reste est raté) et réussite du QTE.</summary>
+        public double CpuPerfectChance = 0.55;
+        public double CpuOkChance = 0.30;
+        public double CpuQteChance = 0.70;
+        /// <summary>Pause (s) entre la fin du tour du joueur et le départ du beat de l'ordinateur.</summary>
+        public double PauseBetweenTurnsSeconds = 1.5;
         /// <summary>Nombre de buts (rounds gagnés) pour remporter le match.</summary>
         public int GoalsToWin = 2;
 
         public double SecondsPerBeat => 60.0 / Bpm;
+        public CpuSkill CpuSkill => new CpuSkill(CpuPerfectChance, CpuOkChance, CpuQteChance);
         public double FirstNoteTime => BeatOffsetSeconds + IntroBeats * SecondsPerBeat;
     }
 }
