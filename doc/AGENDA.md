@@ -70,31 +70,57 @@ Pour chaque exercice, David relève : **réussi seul**, **réussi avec aide**, o
 
 **Priorité si le temps manque :** terminer les deux poses et leur explication ; réduire l’effet de but à un seul effet bref. Reporter les effets supplémentaires. Claude et Codex interviennent successivement sur les mêmes fichiers ; la session Codex de formation reste sans écriture.
 
-## Mercredi 9 décembre — maîtriser les animations et préparer une version testable
+## Mercredi 9 décembre — publier le jeu sur GitHub Pages
 
-**Disponibilité de David :** en réunion jusqu’à 12 h ; point ensemble à 13 h 30. La matinée se déroule en autonomie. Déjeuner de 12 h à 13 h 30 ce mercredi ; reprise avec David à 13 h 30.
+**Mission :** obtenir un lien permettant de jouer dans un navigateur sur un autre ordinateur, sans installer Unity. Publier un build Unity Web, le faire tester et livrer une correction issue du test. La réussite est à vérifier ; aucun déploiement n’est encore effectué.
 
-**Objectif :** pouvoir montrer les animations, expliquer leur fonctionnement et réaliser toi-même une petite modification vérifiée. Terminer les critères de #2 et #6 avant d’ajouter des effets. Le ticket #7 reste le fil conducteur de la formation. Si un créneau est déjà passé, reprends au prochain créneau disponible en conservant les pauses, les points avec David et l’ordre des priorités.
+David est en réunion jusqu’à 12 h. La matinée est autonome ; le point ensemble a lieu à **13 h 30**. Déjeuner de 12 h à 13 h 30 ce mercredi.
 
-| Heure | Travail concret | Résultat à montrer ou consigner |
+### Livrables attendus
+
+- Un build Unity Web testé localement via HTTP, avec sa version/son commit identifié.
+- Une page GitHub Pages qui charge le jeu, indique les commandes et permet de terminer un match puis de rejouer.
+- Un test sur un autre ordinateur, avec navigateur, résultat et problème observé consignés.
+- Une correction ciblée suivie d’une deuxième publication, si le test révèle un problème ; sinon une seconde publication avec une amélioration de la page ou de ses consignes.
+- Une explication par Kenzo du parcours sources → build → déploiement → navigateur, et un exemple de diagnostic à partir des outils du navigateur.
+
+### Planning
+
+| Heure | Travail de Kenzo | Résultat concret |
 |---|---|---|
-| 8 h 30–8 h 45 | En autonomie : lancer le jeu, observer un QTE réussi et un but, puis choisir un réglage visuel à comparer. Préparer les questions pour le point de 13 h 30. | Un choix précis : durée de pose, transition, trajectoire du ballon ou intensité de l’effet. |
-| 8 h 45–9 h 30 | Vérifier le dépôt sans écraser ton travail local. Relier la vidéo « après » à son commit exact ; si elle montre des changements non publiés, identifier les fichiers et les publier après vérification. Repérer la scène, le personnage, PoseSwitcher et le déclencheur du QTE. | Dans #7 : commit de la vidéo, chemins des fichiers et composant concerné. |
-| 9 h 30–10 h 30 | Avec Codex en formation, fournir les extraits réels et comprendre le trajet QTE → réussite → pose → retour. Puis faire toi-même un réglage : par exemple comparer une pose de 1,5 s à 0,7 s si le paramètre est bien celui utilisé. Annoncer la différence attendue, tester les deux valeurs et choisir. | Deux captures ou une courte vidéo comparant les réglages, valeur retenue et justification. Réglage enregistré hors Play puis vérifié après relance. |
+| 8 h 30–9 h | Relever la version du projet et vérifier les modifications locales. Dans Unity Hub, vérifier le module Web Build Support de la version Unity utilisée ; l’installer s’il manque. Examiner les réglages de build et la scène de démarrage. | Version Unity, module disponible ou erreur exacte, scène retenue. Ne pas attendre David pour commencer. |
+| 9 h–10 h 30 | Avec Claude si nécessaire, produire un premier build Web dans un dossier de sortie distinct des sources. Commencer par une configuration de compression simple compatible avec l’hébergement statique ; tester via Build And Run ou un serveur HTTP local. | Le jeu s’ouvre par une adresse HTTP locale ; noter durée et taille du build. Si échec, conserver le premier message d’erreur utile et l’hypothèse testée. |
 | 10 h 30–10 h 45 | Pause. | — |
-| 10 h 45–11 h 45 | Faire toi-même une petite modification C# liée à l’animation : retrouver la méthode, expliquer une variable et la condition concernée, puis modifier un paramètre existant. Si le réglage est codé en dur, exposer un paramètre nommé dans le composant de présentation ; s’il est déjà exposé, utiliser le réglage existant et expliquer son code, sans ajouter une abstraction. | Prédiction écrite avant l’essai, diff expliqué, compilation terminée, Console lue et comportement observé. L’IA peut expliquer ou donner un indice ; tu saisis et expliques la modification. |
-| 11 h 45–12 h | En autonomie : préparer la démonstration de 13 h 30. Retrouver le composant, suivre le déclencheur dans le code et noter la prédiction et le résultat du réglage testé. Lister les blocages et les questions précises. | Fichiers ouverts, exemple prêt à montrer et questions notées dans #7. Ne pas auto-valider la compréhension. |
+| 10 h 45–11 h 45 | Tester les différences avec l’éditeur : prise de focus clavier, flèches sans défilement gênant de la page, audio après interaction, taille du jeu, fin de match et Rejouer. Préparer une page simple avec titre, commandes et version. Préparer la publication des seuls fichiers nécessaires au build, sans changer la visibilité du dépôt. | Un build local utilisable et une liste courte des problèmes Web. Vérifier les chemins relatifs pour une publication dans un sous-dossier GitHub Pages. |
+| 11 h 45–12 h | Préparer le point : montrer index.html, le chargeur JavaScript, les fichiers de données et WebAssembly réellement produits. Examiner Settings → Pages si accessible et proposer la source de publication. | Schéma de quatre étapes sources → build → hébergement → navigateur, fichiers réels à l’appui ; questions administratives prêtes pour David. |
 | 12 h–13 h 30 | Déjeuner. | — |
-| 13 h 30–14 h | Avec David : montrer les comparaisons, retrouver le code et réaliser un réglage demandé, sans réponse soufflée par l’IA. Traiter les questions puis confirmer la correction prioritaire de l’après-midi. | David note « réussi seul », « avec aide » ou « à reprendre », avec un exemple. Code et notes autorisés. |
-| 14 h–14 h 45 | Vérifier #2 : deux réussites successives, un échec, retour à la pose de rap, round suivant et Rejouer. Puis #6 : but des deux camps, effet unique, disparition de l’effet, score inchangé et remise à zéro. | Dans chaque ticket : scénario, attendu, observé, version testée et preuve. Si un effet ne se joue qu’au but final, le signaler explicitement : le critère de #6 concerne chaque but. |
-| 14 h 45–15 h 15 | Corriger avec Claude un seul écart prioritaire constaté. Si aucun écart n’est constaté, améliorer le réglage visuel choisi le matin à partir de la comparaison. | Une modification ciblée, son intérêt et le nouveau résultat du scénario concerné. |
+| 13 h 30–14 h | Avec David : montrer le build local et expliquer les quatre étapes. Vérifier l’accès à Pages pour ce dépôt privé, choisir la source de publication et faire réaliser par David les réglages administratifs nécessaires. | Mode de déploiement décidé et accès confirmé. Si le forfait ne permet pas Pages sur ce dépôt privé, David décide de l’usage éventuel d’un dépôt public contenant uniquement le build ; ne pas rendre les sources publiques par défaut. |
+| 14 h–15 h 15 | Publier le build sur GitHub Pages, suivre le déploiement et ouvrir l’URL. Utiliser Console et Network du navigateur pour vérifier les fichiers chargés et diagnostiquer une erreur éventuelle. | URL jouable et version publiée identifiée. Expliquer une requête de fichier et son statut HTTP. |
 | 15 h 15–15 h 30 | Pause. | — |
-| 15 h 30–16 h | Vérifier un match et Rejouer après les changements. Exécuter les tests automatisés pertinents disponibles, noter leurs nombres et résultats réels, lire la Console. | Compte rendu dans #2/#6 ; aucune réussite annoncée sans exécution. |
-| 16 h–16 h 30 | Préparer la démonstration de #7 : source et export d’un asset, diff Git, exemple réel d’appel MCP et proposition de l’IA contrôlée ou ajustée. Compléter le carnet et l’objectif du sprint. | Fichiers et exemples ouverts pour une démonstration courte ; difficultés et notions restant à reprendre notées. |
-| 16 h 30–16 h 45 | Avec David : démontrer une réussite, un échec, un but et Rejouer ; expliquer le code modifié, le rôle de Unity/C#, les fichiers d’asset, Git et une action MCP réellement utilisée. | Résultats des exercices dans #7 ; David et Kenzo décident de l’acceptation de #2/#6. |
-| 16 h 45–17 h | Relire le diff, sélectionner les fichiers, committer, pousser et vérifier le commit sur GitHub. Noter le point de reprise pour le test utilisateur de jeudi. | Liens vers les commits, carnet à jour et liste précise des points à reprendre. |
+| 15 h 30–16 h | Faire ouvrir le lien sur un autre ordinateur par une personne qui découvre le jeu. Lui laisser lire les commandes et jouer sans guider chaque action. | Noter : chargement, compréhension des commandes, clavier, audio, fin du match, Rejouer ; choisir un seul problème prioritaire. |
+| 16 h–16 h 30 | Corriger le problème choisi, reconstruire si nécessaire et republier. Si aucun problème n’est constaté, améliorer une consigne de la page et republier. Vérifier la nouvelle version avec un rechargement approprié. | Deuxième publication et vérification de la correction ou de l’amélioration. |
+| 16 h 30–16 h 45 | Avec David : ouvrir le lien, montrer le résultat du test et la deuxième publication. Expliquer les fichiers servis, le rôle de Pages, le chargement dans le navigateur et la méthode de mise à jour. | Démonstration du livrable et de la compréhension ; David et Kenzo évaluent le résultat. |
+| 16 h 45–17 h | Mettre à jour README, carnet et tickets : URL, procédure de build/publication, commit, tests réels et blocages restants. Vérifier commit et push des fichiers concernés. | Quelqu’un d’autre peut ouvrir le jeu et retrouver comment publier la version suivante. |
 
-**Priorités si le temps manque :** démonstration technique, critères manquants de #2/#6, puis réglage visuel. Reporter tout nouvel effet. Conserver une seule story de développement en cours. Les assistants de production modifient les mêmes fichiers successivement ; la formation Codex reste sans écriture sur le projet.
+### Compréhension à démontrer dans #7
+
+Tu peux utiliser les assistants pour apprendre et résoudre les problèmes. Pendant les points avec David, montre et explique toi-même, sans réponse soufflée par l’IA :
+
+1. La différence entre le projet Unity, les fichiers du build et le site publié ; pourquoi les sources C# seules ne constituent pas une page jouable.
+2. Le rôle d’index.html, du chargeur JavaScript, du WebAssembly et des données, à partir de ton propre build.
+3. La différence entre une réussite dans l’éditeur, sur le serveur local et sur l’URL publique.
+4. Une requête dans Network et une erreur réelle si tu en rencontres une : fichier demandé, statut, hypothèse, correction, nouveau résultat. Ne pas inventer un incident pour le compte rendu.
+5. Le lien entre commit, fichiers déployés et version visible ; réaliser une mise à jour et expliquer comment vérifier que la nouvelle version est chargée.
+
+### Points techniques et solution de repli
+
+GitHub Pages héberge des fichiers statiques. Le projet reste privé ; un site Pages standard peut être public même si ses sources sont privées, et la disponibilité de Pages sur un dépôt privé dépend du forfait. David tranche ce point à 13 h 30. Vérifier aussi les limites de taille des fichiers et du site avant l’envoi.
+
+La compression Unity exige une configuration compatible du serveur : utiliser une sortie non compressée pour le premier essai si sa taille le permet, ou la décompression de secours Unity. Choisir à partir du résultat réel et ne pas supposer que les en-têtes HTTP requis sont configurés.
+
+Si la publication reste bloquée, conserver le build local qui fonctionne, documenter le blocage exact et préparer les fichiers et la procédure pour que David puisse débloquer l’accès. Ne pas passer la journée à ajouter des animations : la priorité est la livraison Web et son diagnostic.
+
+Références : [déploiement Unity Web](https://docs.unity.com/en-us/engine/6000.5/manual/platform-specific/webgl/building-distribution/deploying), [source de publication GitHub Pages et accès aux dépôts privés](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ## Jeudi — test utilisateur et corrections
 
