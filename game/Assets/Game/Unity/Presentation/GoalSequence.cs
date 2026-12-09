@@ -14,6 +14,8 @@ namespace Game.Unity.Presentation
         WindUp,
         Shot,
         Celebration,
+        /// <summary>Cinématique vidéo du but final (à la place du ralenti, de la célébration et des confettis).</summary>
+        Cinematic,
     }
 
     /// <summary>
@@ -22,6 +24,9 @@ namespace Game.Unity.Presentation
     /// provisoires comme avec les visuels. Elle ne compte rien : le but est déjà enregistré par le cœur du jeu
     /// (PlayRoundUseCase → Match.RecordRound) quand RoundController la lance ; <c>onGoal</c> met seulement l'affichage à jour.
     /// Le but qui termine le match ajoute ralenti, zoom, flash et gros « BUT ! » (<see cref="FinalGoalDirector"/>).
+    /// Si la tenue du buteur a une cinématique de but final chargée (<see cref="FinalGoalCinematic"/>), elle est jouée
+    /// à la frappe à la place de tout cela : le tableau est mis à jour derrière, le ballon posé au fond de la cage,
+    /// puis la séquence s'arrête (l'écran de fin vient juste après). Si elle ne se charge pas, l'effet habituel est gardé.
     ///
     /// Découpage (durées en secondes de jeu ; au but final, la phase Tir est jouée au ralenti) :
     ///   1. Approche     0,40  le gagnant va chercher le ballon au centre (petits sauts).
@@ -66,7 +71,8 @@ namespace Game.Unity.Presentation
         public static readonly Color CpuScorerColor = new Color(1f, 0.4f, 0.13f);
 
         public static IEnumerator Play(StageView stage, bool playerWins, SfxPlayer sfx, RoundSoundAssets sounds,
-            HudView hud, Action onGoal, FinalGoalDirector finalGoal = null, Action<GoalPhase> onPhase = null)
+            HudView hud, Action onGoal, FinalGoalDirector finalGoal = null, Action<GoalPhase> onPhase = null,
+            FinalGoalCinematic cinematic = null)
         {
             ActorRig winner = playerWins ? stage.Player : stage.Cpu;
             ActorRig loser = playerWins ? stage.Cpu : stage.Player;
@@ -134,12 +140,22 @@ namespace Game.Unity.Presentation
                 float e = Ease(t);
                 SetX(winner.Root, Mathf.Lerp(startX, windUpX, e));
                 winner.Visual.localRotation = Quaternion.Euler(0f, 0f, dir * WindUpLeanDegrees * e);
-                winner.Visual.localScale = new Vector3(winner.Facing * (1f + 0.06f * e), 1f - 0.06f * e, 1f);
+                winner.Visual.localScale = new Vector3(winner.VisualScaleX * (1f + 0.06f * e), 1f - 0.06f * e, 1f);
             });
             yield return Tween(WindUpHoldSeconds, _ => { });
 
             // 5. Tir : frappe, puis le ballon file en courbe jusqu'au fond de la cage.
             onPhase?.Invoke(GoalPhase.Shot);
+            if (cinematic != null)
+            {
+                // Le chargement a commencé au début de la fin du round ; au pire on attend ici la fin du délai.
+                yield return cinematic.WaitForLoad();
+                if (cinematic.Ready)
+                {
+                    yield return PlayCinematic(stage, winner, loser, goal, sfx, sounds, onGoal, onPhase, cinematic);
+                    yield break;
+                }
+            }
             sfx.Play(sounds.ballKick);
             // But qui termine le match : ralenti et caméra qui suit le ballon jusqu'au filet.
             finalGoal?.BeginShot(ball);
@@ -158,7 +174,7 @@ namespace Game.Unity.Presentation
                     : Mathf.Lerp(-KickLeanDegrees, 0f, (t - KickPortion) / (1f - KickPortion));
                 winner.Visual.localRotation = Quaternion.Euler(0f, 0f, dir * lean);
                 float squash = 0.06f * (1f - kick);
-                winner.Visual.localScale = new Vector3(winner.Facing * (1f + squash), 1f - squash, 1f);
+                winner.Visual.localScale = new Vector3(winner.VisualScaleX * (1f + squash), 1f - squash, 1f);
 
                 ball.position = Bezier(from, control, to, t);
                 Spin(ball, dir, 900f);
@@ -174,7 +190,7 @@ namespace Game.Unity.Presentation
             onGoal?.Invoke();
 
             winner.Visual.localRotation = Quaternion.identity;
-            winner.Visual.localScale = new Vector3(winner.Facing, 1f, 1f);
+            winner.Visual.localScale = new Vector3(winner.VisualScaleX, 1f, 1f);
             if (winner.Poses != null) winner.Poses.ShowCelebrationPose();
             if (loser.Poses != null) loser.Poses.ShowBasePose();
 
@@ -196,6 +212,21 @@ namespace Game.Unity.Presentation
             winner.Root.position = winnerPosition;
             winner.ResetPose();
             loser.ResetPose();
+            onPhase?.Invoke(GoalPhase.None);
+        }
+
+        /// <summary>But final en cinématique : pas de ralenti, de flash, de « BUT ! » ni de confettis.</summary>
+        static IEnumerator PlayCinematic(StageView stage, ActorRig winner, ActorRig loser, GoalView goal, SfxPlayer sfx,
+            RoundSoundAssets sounds, Action onGoal, Action<GoalPhase> onPhase, FinalGoalCinematic cinematic)
+        {
+            onPhase?.Invoke(GoalPhase.Cinematic);
+            // Derrière la vidéo, la scène prend son état de fin : ballon au fond de la cage, rappeurs en pose de base.
+            Vector3 to = goal.Target.position;
+            stage.Ball.position = new Vector3(to.x, goal.Floor.position.y + StageView.BallRadius, 0f);
+            winner.ResetPose();
+            loser.ResetPose();
+            onGoal?.Invoke();
+            yield return cinematic.Play(() => sfx.Play(sounds.ballKick), () => sfx.Play(sounds.goal));
             onPhase?.Invoke(GoalPhase.None);
         }
 

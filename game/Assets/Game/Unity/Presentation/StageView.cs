@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Game.Unity.Presentation
 {
-    /// <summary>Le terrain vu de côté : fond, tribunes, pelouse, buts, deux footballeurs et le ballon.</summary>
+    /// <summary>
+    /// Le terrain vu de côté : décor de la map, buts, deux footballeurs et le ballon. Le joueur est toujours à gauche
+    /// et regarde vers la droite, l'ordinateur à droite et regarde vers la gauche, quel que soit le personnage choisi.
+    /// </summary>
     public sealed class StageView
     {
         public const float GroundY = -3.4f;
@@ -22,28 +25,30 @@ namespace Game.Unity.Presentation
         /// <summary>Effet joué une fois par but dans la cage (gerbe de particules par défaut).</summary>
         public IGoalEffect GoalEffect { get; private set; }
 
-        public static StageView Build(Transform parent, RoundVisualAssets assets)
+        /// <summary>Terrain des visuels par défaut (prefabs Player / Cpu / Pitch / Goal de la rubrique Visuels).</summary>
+        public static StageView Build(Transform parent, RoundVisualAssets assets) => Build(parent, assets, new StageCast
+        {
+            PlayerPrefab = assets.playerPrefab,
+            CpuPrefab = assets.cpuPrefab,
+            DecorPrefab = assets.pitchPrefab,
+            GoalPrefab = assets.goalPrefab,
+        });
+
+        /// <summary>Terrain d'un match : combattants et map de <paramref name="cast"/> ; micro, ballon et couleurs de <paramref name="assets"/>.</summary>
+        public static StageView Build(Transform parent, RoundVisualAssets assets, StageCast cast)
         {
             var root = new GameObject("Terrain").transform;
             root.SetParent(parent, false);
-
-            if (assets.pitchPrefab != null)
-            {
-                Transform pitch = Object.Instantiate(assets.pitchPrefab, root, false).transform;
-                pitch.position = new Vector3(0f, GroundY, 0f);
-            }
-            else
-            {
-                BuildPlaceholderPitch(root);
-            }
+            BuildDecor(root, cast.DecorPrefab);
 
             var view = new StageView
             {
-                PlayerGoal = GoalView.Create(root, "ButJoueur", assets.goalPrefab, new Vector3(-GoalDistanceFromCenter, GroundY, 0f), true),
-                CpuGoal = GoalView.Create(root, "ButOrdi", assets.goalPrefab, new Vector3(GoalDistanceFromCenter, GroundY, 0f), false),
-                Player = ActorRig.Create(root, "Joueur", assets.playerPrefab, assets.micPrefab, assets.playerColor,
+                PlayerGoal = GoalView.Create(root, "ButJoueur", cast.GoalPrefab, new Vector3(-GoalDistanceFromCenter, GroundY, 0f), true),
+                CpuGoal = GoalView.Create(root, "ButOrdi", cast.GoalPrefab, new Vector3(GoalDistanceFromCenter, GroundY, 0f), false),
+                // Le côté fixe le sens du regard (+1 / -1) ; le sens natif du prefab dit s'il faut le retourner.
+                Player = ActorRig.Create(root, "Joueur", cast.PlayerPrefab, cast.PlayerNativeFacing, assets.micPrefab, assets.playerColor,
                     new Vector3(-ActorDistanceFromCenter, GroundY, 0f), 1),
-                Cpu = ActorRig.Create(root, "Ordi", assets.cpuPrefab, assets.micPrefab, assets.cpuColor,
+                Cpu = ActorRig.Create(root, "Ordi", cast.CpuPrefab, cast.CpuNativeFacing, assets.micPrefab, assets.cpuColor,
                     new Vector3(ActorDistanceFromCenter, GroundY, 0f), -1),
                 // Pour remplacer l'effet (flash, texte « BUT ! »…), créer ici un autre IGoalEffect.
                 GoalEffect = GoalParticles.Create(root, assets.goalEffect),
@@ -76,6 +81,20 @@ namespace Game.Unity.Presentation
             Cpu.ResetPose();
             Ball.position = new Vector3(0f, BallRestY, 0f);
             Ball.rotation = Quaternion.identity;
+        }
+
+        /// <summary>Décor seul (fond des menus ou du match), ligne des pieds à <see cref="GroundY"/>.</summary>
+        public static void BuildDecor(Transform root, GameObject decorPrefab)
+        {
+            if (decorPrefab != null)
+            {
+                Transform pitch = Object.Instantiate(decorPrefab, root, false).transform;
+                pitch.position = new Vector3(0f, GroundY, 0f);
+            }
+            else
+            {
+                BuildPlaceholderPitch(root);
+            }
         }
 
         static void BuildPlaceholderPitch(Transform root)

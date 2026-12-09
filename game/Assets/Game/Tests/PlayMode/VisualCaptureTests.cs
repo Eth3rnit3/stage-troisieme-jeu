@@ -198,6 +198,7 @@ namespace Game.Tests.PlayMode
             yield return null;
             RoundBootstrap bootstrap = Object.FindAnyObjectByType<RoundBootstrap>();
             Assert.IsNotNull(bootstrap);
+            yield return SongSelectionTests.GoToSongStep(bootstrap);
             Assert.IsNotNull(bootstrap.SongMenu, "L'écran de choix doit être affiché.");
 
             camera = Camera.main;
@@ -211,6 +212,8 @@ namespace Game.Tests.PlayMode
 
                 bootstrap.SongMenu.Navigate(1);
                 bootstrap.SongMenu.ConfirmHighlighted();
+                yield return null;
+                bootstrap.Menu.Confirm();
                 yield return null;
                 RoundController controller = bootstrap.Controller;
                 Assert.AreEqual(125, bootstrap.CurrentSong.Bpm);

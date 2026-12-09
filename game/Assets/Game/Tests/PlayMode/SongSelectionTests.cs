@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Game.Application;
 using Game.Domain;
 using Game.Unity.Bootstrap;
 using Game.Unity.Presentation;
@@ -12,8 +13,8 @@ using Object = UnityEngine.Object;
 namespace Game.Tests.PlayMode
 {
     /// <summary>
-    /// Écran de choix du morceau dans la scène Round : les deux morceaux sont proposés avant le match,
-    /// le morceau choisi impose son clip, son tempo et son décalage, et Rejouer le conserve.
+    /// Écran de choix du morceau (avant-dernier écran des menus) dans la scène Round : les deux morceaux sont proposés
+    /// avant le match, le morceau choisi impose son clip, son tempo et son décalage, et Rejouer le conserve.
     /// </summary>
     public class SongSelectionTests
     {
@@ -34,8 +35,13 @@ namespace Game.Tests.PlayMode
             RoundBootstrap bootstrap = null;
             yield return LoadRound(b => bootstrap = b);
 
+            Assert.IsNotNull(bootstrap.Menu, "Les menus s'affichent au lancement.");
+            Assert.AreEqual(SetupStep.Title, bootstrap.Menu.Step);
+            Assert.IsNull(bootstrap.SongMenu, "Le morceau se choisit après les personnages et la map.");
+            yield return GoToSongStep(bootstrap);
+
             SongSelectView menu = bootstrap.SongMenu;
-            Assert.IsNotNull(menu, "L'écran de choix doit s'afficher au lancement.");
+            Assert.IsNotNull(menu, "L'écran de choix du morceau doit s'afficher.");
             Assert.IsNull(bootstrap.Controller, "Aucun match avant le choix du morceau.");
             Assert.AreEqual(-1, bootstrap.SelectedSongIndex);
             Assert.AreEqual(2, menu.Count);
@@ -56,13 +62,19 @@ namespace Game.Tests.PlayMode
             RoundBootstrap bootstrap = null;
             yield return LoadRound(b => bootstrap = b);
 
+            yield return GoToSongStep(bootstrap);
             bootstrap.SongMenu.Navigate(1);
             bootstrap.SongMenu.ConfirmHighlighted();
             yield return null;
+            Assert.AreEqual(SetupStep.Versus, bootstrap.Menu.Step, "Écran « VS » après le choix du morceau.");
+            Assert.IsNull(bootstrap.SongMenu, "La carte des morceaux disparaît une fois le morceau choisi.");
+            bootstrap.Menu.Confirm();
+            yield return null;
 
             AssertFastSongMatchAtZeroZero(bootstrap);
-            Assert.IsNull(bootstrap.SongMenu, "L'écran de choix disparaît une fois le morceau choisi.");
+            Assert.IsNull(bootstrap.Menu, "Les menus disparaissent au début du match.");
             Assert.IsNull(Object.FindAnyObjectByType<SongSelectView>(), "L'écran de choix est détruit.");
+            Assert.IsNull(Object.FindAnyObjectByType<MenuView>(), "Les menus sont détruits.");
         }
 
         [UnityTest, Timeout(480000)]
@@ -71,7 +83,10 @@ namespace Game.Tests.PlayMode
             RoundBootstrap bootstrap = null;
             yield return LoadRound(b => bootstrap = b);
 
+            yield return GoToSongStep(bootstrap);
             bootstrap.SongMenu.ButtonAt(1).onClick.Invoke();
+            yield return null;
+            bootstrap.Menu.Confirm();
             yield return null;
             RoundController previous = bootstrap.Controller;
             AssertFastSongMatchAtZeroZero(bootstrap);
@@ -88,7 +103,7 @@ namespace Game.Tests.PlayMode
 
             RoundController current = bootstrap.Controller;
             Assert.AreNotSame(previous, current);
-            Assert.IsNull(bootstrap.SongMenu, "Rejouer ne repasse pas par l'écran de choix.");
+            Assert.IsNull(bootstrap.Menu, "Rejouer ne repasse pas par les menus.");
             Assert.AreSame(clip, bootstrap.CurrentClip, "Même clip après Rejouer.");
             AssertFastSongMatchAtZeroZero(bootstrap);
             Assert.IsFalse(current.Hud.ReplayVisible);
@@ -116,6 +131,18 @@ namespace Game.Tests.PlayMode
             StringAssert.Contains("0 - 0", controller.Hud.ScoreboardText);
             Assert.AreEqual(1.92, controller.UseCase.Notes[0].Time, Millisecond, "Premier appui après 4 temps à 125 BPM.");
             Assert.AreEqual(9.6, controller.UseCase.Rules.QteStart, Millisecond, "QTE au temps 20 à 125 BPM.");
+        }
+
+        /// <summary>Entrée sur chaque écran (Ronaldo vs Messi, City Night) jusqu'au choix du morceau.</summary>
+        internal static IEnumerator GoToSongStep(RoundBootstrap bootstrap)
+        {
+            int guard = 20;
+            while (bootstrap.Menu.Step != SetupStep.Song && guard-- > 0)
+            {
+                bootstrap.Menu.Confirm();
+                yield return null;
+            }
+            Assert.AreEqual(SetupStep.Song, bootstrap.Menu.Step);
         }
 
         static IEnumerator LoadRound(Action<RoundBootstrap> found)

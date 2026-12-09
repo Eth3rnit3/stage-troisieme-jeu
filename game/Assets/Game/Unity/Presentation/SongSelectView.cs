@@ -12,6 +12,7 @@ namespace Game.Unity.Presentation
     /// Écran de choix du morceau avant le match (uGUI créé au lancement, dans le style du HUD) :
     /// un bouton par morceau, touches 1, 2… pour choisir directement, flèches + Entrée pour naviguer.
     /// Ne décide de rien : il signale l'index choisi, le Bootstrap applique le morceau et construit le match.
+    /// Dans les menus, il est intégré à <see cref="MenuView"/> (<see cref="CreateEmbedded"/>) qui lui transmet les touches.
     /// </summary>
     public sealed class SongSelectView : MonoBehaviour
     {
@@ -28,6 +29,7 @@ namespace Game.Unity.Presentation
         Action<int> onChosen;
         Font font;
         bool chosen;
+        bool readsKeyboard = true;
 
         /// <summary>Morceau mis en avant (choisi par Entrée).</summary>
         public int Highlighted { get; private set; }
@@ -52,18 +54,46 @@ namespace Game.Unity.Presentation
             var view = canvasGo.AddComponent<SongSelectView>();
             view.font = customFont != null ? customFont : HudView.LoadBuiltinFont();
             view.onChosen = onChosen ?? throw new ArgumentNullException(nameof(onChosen));
-            view.Build(canvasGo.transform, songLabels);
+            view.Build(canvasGo.transform, songLabels, true);
             view.Highlight(0);
             return view;
         }
 
-        void Build(Transform ui, IReadOnlyList<string> songLabels)
+        /// <summary>
+        /// Carte de choix du morceau dans un écran existant (sans canevas ni voile) ; les touches sont lues par l'écran parent,
+        /// qui appelle <see cref="Navigate"/>, <see cref="ConfirmHighlighted"/> et <see cref="Choose"/>.
+        /// </summary>
+        public static SongSelectView CreateEmbedded(RectTransform parent, IReadOnlyList<string> songLabels, Font font, int highlighted, Action<int> onChosen)
+        {
+            if (songLabels == null || songLabels.Count == 0) throw new ArgumentException("Il faut au moins un morceau.", nameof(songLabels));
+            var go = new GameObject("ChoixDuMorceau", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+
+            var view = go.AddComponent<SongSelectView>();
+            view.readsKeyboard = false;
+            view.font = font != null ? font : HudView.LoadBuiltinFont();
+            view.onChosen = onChosen ?? throw new ArgumentNullException(nameof(onChosen));
+            view.Build(rect, songLabels, false);
+            view.Highlight(highlighted);
+            return view;
+        }
+
+        void Build(Transform ui, IReadOnlyList<string> songLabels, bool withShade)
         {
             var middle = new Vector2(0.5f, 0.5f);
-            RectTransform shade = CreatePanel(ui, "Voile", middle, Vector2.zero, Vector2.zero, new Color(.015f, .026f, .045f, .55f));
-            shade.anchorMin = Vector2.zero;
-            shade.anchorMax = Vector2.one;
-            shade.offsetMin = shade.offsetMax = Vector2.zero;
+            Transform shade = ui;
+            if (withShade)
+            {
+                RectTransform shadeRect = CreatePanel(ui, "Voile", middle, Vector2.zero, Vector2.zero, new Color(.015f, .026f, .045f, .55f));
+                shadeRect.anchorMin = Vector2.zero;
+                shadeRect.anchorMax = Vector2.one;
+                shadeRect.offsetMin = shadeRect.offsetMax = Vector2.zero;
+                shade = shadeRect;
+            }
 
             int count = songLabels.Count;
             float listHeight = (count - 1) * ButtonSpacing;
@@ -102,7 +132,7 @@ namespace Game.Unity.Presentation
             }
 
             CreateText(card, "Aide", new Vector2(0f, -top + 52f), new Vector2(860f, 50f), 30, new Color(1f, 1f, 1f, .7f)).text =
-                count == 1 ? "Entrée pour jouer"
+                count == 1 ? (withShade ? "Entrée pour jouer" : "Entrée pour choisir")
                 : count == 2 ? "Touches 1 ou 2, ou flèches + Entrée"
                 : $"Touches 1 à {Mathf.Min(count, 9)}, ou flèches + Entrée";
         }
@@ -139,7 +169,7 @@ namespace Game.Unity.Presentation
 
         void Update()
         {
-            if (chosen) return;
+            if (chosen || !readsKeyboard) return;
             for (int i = 0; i < buttons.Count && i < 9; i++)
             {
                 if (!DigitPressed(i)) continue;

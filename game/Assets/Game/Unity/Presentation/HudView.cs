@@ -126,17 +126,9 @@ namespace Game.Unity.Presentation
             resultScore = CreateText(card, "ScoreFinal", middle, middle, new Vector2(0f, 8f),
                 new Vector2(540f, 84f), 58, Color.white, TextAnchor.MiddleCenter);
 
-            var replayGroup = new GameObject("BoutonRejouer", typeof(RectTransform), typeof(Image), typeof(Button));
-            replayGroup.transform.SetParent(card, false);
-            var replayRect = (RectTransform)replayGroup.transform;
-            replayRect.anchorMin = replayRect.anchorMax = middle;
-            replayRect.anchoredPosition = new Vector2(0f, -100f);
-            replayRect.sizeDelta = new Vector2(380f, 110f);
-            var replayImage = replayGroup.GetComponent<Image>();
-            replayImage.color = new Color(1f, 0.55f, 0.1f);
-            ReplayButton = replayGroup.GetComponent<Button>();
-            ReplayButton.targetGraphic = replayImage;
-            CreateText(replayGroup.transform, "Texte", middle, middle, Vector2.zero, new Vector2(380f, 110f), 56, Color.white, TextAnchor.MiddleCenter).text = "Rejouer";
+            // Rejouer (même configuration, 0–0) et Menu (retour à l'écran titre), côte à côte.
+            ReplayButton = CreateResultButton(card, "BoutonRejouer", new Vector2(-140f, -100f), new Color(1f, 0.55f, 0.1f), "Rejouer");
+            MenuButton = CreateResultButton(card, "BoutonMenu", new Vector2(140f, -100f), new Color(.1f, .42f, .62f), "Menu");
             resultGroup.SetActive(false);
 
             center.text = bonus.text = banner.text = string.Empty;
@@ -146,6 +138,8 @@ namespace Game.Unity.Presentation
         }
 
         public Button ReplayButton { get; }
+        /// <summary>Bouton « Menu » de l'écran de fin : retour à l'écran titre.</summary>
+        public Button MenuButton { get; }
         public bool ReplayVisible => resultGroup.activeSelf;
         public int DisplayedPlayerGoals { get; private set; }
         public int DisplayedCpuGoals { get; private set; }
@@ -385,6 +379,26 @@ namespace Game.Unity.Presentation
                 }
             }, new Vector2(0.5f, 0.5f), 100f, Vector4.zero);
             return boardShapes[part + 1];
+        }
+
+        Button CreateResultButton(RectTransform card, string name, Vector2 position, Color color, string label)
+        {
+            var middle = new Vector2(0.5f, 0.5f);
+            var size = new Vector2(260f, 110f);
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(card, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = rect.anchorMax = middle;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            var image = go.GetComponent<Image>();
+            image.color = color;
+            var button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+            // Pas de navigation clavier : Espace et les flèches restent au jeu.
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            CreateText(go.transform, "Texte", middle, middle, Vector2.zero, size, 54, Color.white, TextAnchor.MiddleCenter).text = label;
+            return button;
         }
 
         static Image CreateBoardImage(RectTransform board, string name, Sprite sprite, Color color)

@@ -21,11 +21,12 @@ Le premier round utilise des formes simples et des sons synthétisés au lanceme
 
 | Champ de l’Inspecteur | Contenu attendu |
 |---|---|
-| Visuals > Player Prefab / Cpu Prefab | Footballeur vu de côté, **pivot aux pieds**, regard vers la droite (sinon cocher Flip X sur son SpriteRenderer), environ 5,9 unités de haut (Ronaldo ; Messi accroupi ≈ 4,4). L’ordinateur est retourné automatiquement. Enfants optionnels nommés `MainMicro` (main qui tient le micro ; **inactif** si le micro est déjà dessiné) et `Pied` (pied qui frappe). |
+| Personnages, Maps | Personnages jouables avec leurs tenues, et terrains proposés dans les menus. Voir [Personnages, tenues et maps](#personnages-tenues-et-maps). |
+| Visuals > Player Prefab / Cpu Prefab | Utilisés seulement si la liste **Personnages** est vide. Même convention que les prefabs de tenue : footballeur vu de côté, **pivot aux pieds**, environ 5,9 unités de haut (Ronaldo ; Messi accroupi ≈ 4,4), enfants optionnels `MainMicro` (main qui tient le micro ; **inactif** si le micro est déjà dessiné) et `Pied` (pied qui frappe). |
 | Visuals > Mic Prefab | Micro, pivot au niveau de la prise en main ; placé dans `MainMicro`. |
 | Visuals > Ball Prefab | Ballon, pivot au centre, environ 0,7 unité de diamètre. |
 | Visuals > Goal Prefab | But vu de côté, pivot au sol sur la ligne de but, filet vers la gauche (x négatif), environ 2,2 unités de haut. Enfant optionnel `Cible` : point visé par le tir ; enfant optionnel `Sol` : sol du filet où le ballon retombe. Sans rendu si les cages sont dessinées dans le décor (`CageDessinee.prefab`). |
-| Visuals > Pitch Prefab | Terrain et décor ; la ligne des pieds est à y = 0 dans le prefab. Le décor plein écran couvre le cadrage large 16:9 avec une petite marge (secousse de caméra). |
+| Visuals > Pitch Prefab | Utilisé seulement si la liste **Maps** est vide. Terrain et décor ; la ligne des pieds est à y = 0 dans le prefab. Le décor plein écran couvre le cadrage large 16:9 avec une petite marge (secousse de caméra). |
 | Visuals > Ui Font, couleurs | Police de l’interface et couleurs des maillots provisoires. |
 | Morceaux | Un élément par morceau proposé avant le match : nom affiché, clip en boucle, tempo (BPM) et instant du premier temps dans le fichier. Voir [Morceaux](#morceaux). |
 | Sounds | Bruitages : Parfait, OK, Raté, QTE réussi, frappe, but. |
@@ -39,7 +40,7 @@ Les animations de fin (dribble, crochet, tir, but) déplacent uniquement les obj
 - **Base Pose** : sprite hors « Parfait » (vide = sprite du SpriteRenderer) ;
 - **Poses** : liste de sprites, une case par pose ; **Lift** décale la pose vers le haut, en unités (0,3 pour le saut `Ronaldo_Pose1`, 0 ailleurs : pieds au sol).
 
-Pour ajouter ou remplacer une pose : déposer le PNG détouré dans `Assets/Game/Art/RonaldoMessi/Poses/` (copie source dans `art/RonaldoMessi/Poses/`), même sens du regard que la pose de base du personnage (Ronaldo vers la droite, Messi vers la gauche : le Flip X du prefab s’applique à toutes ses poses), sans micro supplémentaire. Import : Sprite Single, pivot **Bottom Center** (le PNG doit être recadré au ras des pieds), filtre Bilinear, sans compression ni mipmaps, et le PPU de la planche (73 pour Ronaldo, 88 pour Messi) : la tête doit avoir la même taille à l’écran que sur la pose de base. Puis glisser le sprite dans une case de **Poses**. Un prefab sans `PoseSwitcher` (formes provisoires) garde simplement sa pose.
+Pour ajouter ou remplacer une pose : déposer le PNG détouré dans `Assets/Game/Art/RonaldoMessi/Poses/` (copie source dans `art/RonaldoMessi/Poses/`), même sens du regard que la pose de base du personnage (dans les PNG, Ronaldo regarde vers la droite et Messi vers la gauche ; le Flip X du prefab Messi s’applique à toutes ses poses), sans micro supplémentaire. Le jeu retourne ensuite le personnage entier selon son côté (voir [Personnages, tenues et maps](#personnages-tenues-et-maps)). Import : Sprite Single, pivot **Bottom Center** (le PNG doit être recadré au ras des pieds), filtre Bilinear, sans compression ni mipmaps, et le PPU de la planche (73 pour Ronaldo, 88 pour Messi) : la tête doit avoir la même taille à l’écran que sur la pose de base. Puis glisser le sprite dans une case de **Poses**. Un prefab sans `PoseSwitcher` (formes provisoires) garde simplement sa pose.
 
 ### Poses de réussite (QTE)
 
@@ -51,8 +52,10 @@ Fichiers utilisés en attendant les poses dessinées d’après les croquis du s
 |---|---|---|
 | `Ronaldo.prefab` | `Ronaldo_Pose1.png` (saut, poing serré), Lift 0,3 | `Ronaldo_Pose5.png` (poing levé), Lift 0 |
 | `Messi.prefab` | `Messi_Pose1.png` (saut, poing serré), Lift 0 | `Messi_Pose5.png` (poing levé), Lift 0 |
+| `Benzema.prefab` | `Benzema_Pose5.png` (saut, poing levé), Lift 0,3 | `Benzema_Pose2.png` (poing levé), Lift 0 |
+| `Neymar.prefab` | `Neymar_Pose5.png` (saut, poing levé), Lift 0,3 | `Neymar_Pose2.png` (poing levé), Lift 0 |
 
-- Sources : `art/RonaldoMessi/Poses/` ; exports importés : `game/Assets/Game/Art/RonaldoMessi/Poses/`.
+- Sources : `art/RonaldoMessi/Poses/` ; exports importés : `game/Assets/Game/Art/RonaldoMessi/Poses/`. Benzema et Neymar : `art/Benzema/`, `art/Neymar/` ; exports dans `game/Assets/Game/Art/Benzema/Poses/` et `game/Assets/Game/Art/Neymar/Poses/`.
 - Réglages sur le composant `PoseSwitcher` du prefab, rubrique **Pose de réussite (QTE)** :
   - **Success Pose A / B** : sprite et **Lift**, comme pour les poses de « Parfait ». Une case vide est remplacée par l’autre ; si les deux sont vides, il n’y a pas de réaction.
   - **Success Pose Duration** : durée en secondes de temps réel. Le ralenti du but ne l’allonge pas. Valeur par défaut : 0,8.
@@ -66,9 +69,66 @@ Pour remplacer une pose de réussite :
 4. Glisser le sprite dans **Success Pose A** ou **B** du `PoseSwitcher`. Régler **Lift** si la pose est en l’air.
 5. Vérifier avec les tests PlayMode `SuccessPoseTests`, puis avec les captures `VisualCaptureTests.CaptureSuccessPoses` (`5_reussite_A.png`, `6_reussite_B.png` dans `%TEMP%\RoundCaptures`).
 
+## Personnages, tenues et maps
+
+Les menus proposent, dans cet ordre : personnage du joueur, sa tenue, personnage de l’ordi, sa tenue, map, morceau. Tout vient de la scène `Round`, objet `Round`, composant `RoundBootstrap`, rubriques **Personnages** et **Maps**. N’importe quel personnage peut jouer à gauche (joueur) comme à droite (ordi), et le même personnage peut être choisi des deux côtés (miroir). Les couleurs restent liées au côté : cyan pour le joueur, orange pour l’ordi.
+
+Contenu actuel :
+
+| Personnage | Tenue (libellé) | Prefab | Sens natif |
+|---|---|---|---|
+| Ronaldo (`ronaldo`) | Real Madrid 2017 (`real-madrid-2017`) | `Art/RonaldoMessi/Ronaldo.prefab` | Right |
+| Messi (`messi`) | Real Madrid 2016 (`real-madrid-2016`) | `Art/RonaldoMessi/Messi.prefab` | Right |
+| Benzema (`benzema`) | Real Madrid 2022 (`real-madrid-2022`) | `Art/Benzema/Benzema.prefab` | Right |
+| Neymar (`neymar`) | Santos 2011 (`santos-2011`) | `Art/Neymar/Neymar.prefab` | Right |
+
+| Map | Vignette | Décor | But |
+|---|---|---|---|
+| City Night (`city-night`) | `CityNight_Decor_1920x1080.png` | `Decor.prefab` | `CageDessinee.prefab` |
+
+### Orientation : le « sens natif »
+
+Chaque tenue indique **Native Facing** : le sens du regard du prefab **tel qu’il s’affiche dans la scène, Flip X compris**. Le jeu en déduit seul le retournement : le joueur, à gauche, regarde vers la droite ; l’ordi, à droite, regarde vers la gauche. Tout l’intérieur du prefab est retourné ensemble : sprite, poses de « Parfait » (8 pour Ronaldo et Messi, 6 pour Benzema et Neymar), poses de réussite et de célébration (et leur **Lift**), `MainMicro`, `Pied`. Le tir part vers la cage adverse et la caméra cadre le bon côté sans réglage supplémentaire.
+
+- `Ronaldo2017.png` regarde vers la droite, Flip X décoché : le prefab regarde à droite, **Right**.
+- `Messi2016.png` (et ses poses) regarde vers la gauche ; Flip X est coché dans `Messi.prefab`, qui s’affiche donc vers la droite : **Right** aussi.
+- `Benzema_Idle.png`, `Neymar_Idle.png` et toutes leurs poses regardent vers la droite, Flip X décoché : **Right**.
+- Un futur prefab qui s’affiche vers la gauche sans Flip X : **Left**.
+
+Repère simple : ouvrir le prefab ; s’il regarde vers la droite dans la vue Scene, choisir Right, sinon Left. L’enfant `Pied` doit être placé devant le personnage (côté du regard), il sert de repère aux tests.
+
+### Ajouter une tenue à un personnage
+
+1. Préparer le prefab de la tenue comme les prefabs existants : SpriteRenderer (pivot aux pieds, tri 12), `PoseSwitcher` avec la pose de base, les poses de « Parfait » et de réussite **de la même tenue**, enfants `MainMicro` (inactif si le micro est dessiné) et `Pied`. Le plus simple : dupliquer `Ronaldo.prefab` (Ctrl+D) et remplacer les sprites.
+2. Sources dans `art/RonaldoMessi/`, exports et prefab dans `game/Assets/Game/Art/RonaldoMessi/` (mêmes réglages d’import que les poses).
+3. `RoundBootstrap` > **Personnages** > le personnage > **Outfits** > `+` : **Id** (minuscules, sans espace, par exemple `portugal-2016`), **Label** (« Portugal 2016 »), **Prefab**, **Native Facing**.
+4. Play : l’écran de tenue liste la nouvelle tenue, l’aperçu change au survol.
+
+### Ajouter un personnage
+
+1. Créer au moins un prefab de tenue (étapes ci-dessus).
+2. **Personnages** > `+` : **Id** (`zidane`), **Display Name** (« Zidane »), **Outfits** (au moins une).
+3. Portrait de la grille : laisser **Portrait** vide pour recadrer automatiquement le sprite de base sur le haut du corps (**Portrait Crop** = part du sprite montrée depuis le haut, 0,5 par défaut) ; ou glisser un sprite carré dédié.
+4. La grille affiche au plus 3 portraits par ligne, en lignes aussi pleines que possible (4 personnages : 2 × 2 ; 5 : 3 + 2). Les flèches haut et bas changent de ligne vers la case la plus proche à l’écran, en boucle ; gauche et droite suivent l’ordre de lecture. Le premier personnage est proposé au joueur, le deuxième à l’ordi.
+5. Pour un PNG en pied, étroit (Benzema, Neymar), **Portrait Crop** 0,35 cadre tête et buste sur toute la largeur de la case.
+
+### Ajouter une map
+
+1. Préparer un décor plein écran comme `Decor.prefab` (ligne des pieds à y = 0, tri −10) et, si les cages sont dessinées dans le décor, un but invisible comme `CageDessinee.prefab` (enfants `Cible` et `Sol`).
+2. **Maps** > `+` : **Id** (`stade`), **Display Name** (« Stade »), **Thumbnail** (vignette 16:9 ; vide = sprite du décor), **Decor Prefab**, **Goal Prefab** (vide = **Visuals > Goal Prefab**).
+3. Play : la carte apparaît sur l’écran de map, le fond des menus suit la map mise en avant.
+
+### Configuration par défaut (tests et mode automatique)
+
+Rubrique **Test** > **Default Setup** : index du personnage et de la tenue du joueur et de l’ordi, de la map et du morceau (0 = premier de chaque liste). Valeurs actuelles : Ronaldo (0) contre Messi (1), City Night (0), Bitume (0). Quand **Auto Play** n’est pas sur Off, les menus sont sautés et cette configuration est jouée ; les tests PlayMode qui appellent `Restart(mode)` l’utilisent aussi.
+
+### Vérifier
+
+Tests EditMode `MatchSetupTests` et `MatchSetupFlowTests` ; tests PlayMode `MenuFlowTests` (parcours clavier et souris, Échap, Rejouer, Menu) et `MatchupOrientationTests` (10 combinaisons, dont chaque nouveau personnage côté joueur et côté ordi et en miroir ; plus un contrôle des prefabs : aucune pose vide, poses de réussite, `MainMicro` inactif ; à chaque frame : chacun regarde l’adversaire ; tir vers la bonne cage, une gerbe, +1 but) ; captures `MenuCaptureTests` (`20_titre.png` à `30_but_messi_vs_ronaldo.png` dans `%TEMP%\RoundCaptures`) et `NewCharactersCaptureTests` (`40_grille_4_persos.png` à `49_taille_neymar_vs_messi.png` : grille, tenues, match Benzema contre Neymar, poses, tailles comparées à Ronaldo et Messi).
+
 ## Morceaux
 
-Avant le match, un écran propose les morceaux de la liste **Morceaux** du `RoundBootstrap` (boutons, touches 1 / 2 ou flèches + Entrée). Le clip, le tempo et le décalage du morceau choisi sont appliqués ensemble, puis le match est construit à 0–0. **Rejouer** garde le même morceau. En mode automatique (rubrique Test), l’écran est sauté et **Auto Play Song Index** désigne le morceau joué (0 = premier).
+Avant le match, l’avant-dernier écran des menus propose les morceaux de la liste **Morceaux** du `RoundBootstrap` (boutons, touches 1 / 2 ou flèches + Entrée). Le clip, le tempo et le décalage du morceau choisi sont appliqués ensemble, puis le match est construit à 0–0. **Rejouer** garde le même morceau (et toute la configuration). En mode automatique (rubrique Test), les menus sont sautés et **Default Setup > Song** désigne le morceau joué (0 = premier).
 
 | Morceau affiché | Fichier | BPM | Beat Offset Seconds | Durée | Début du QTE |
 |---|---|---:|---:|---:|---:|
@@ -111,6 +171,44 @@ Pour remplacer l’effet par un flash local, un texte « BUT ! » ou un prefab d
 
 La pose de célébration du gagnant reprend sa **Success Pose A** (B si A est vide) du `PoseSwitcher`, tenue pendant toute la célébration sans changer l’alternance A / B des QTE.
 
+## Cinématiques
+
+Une tenue peut avoir une **cinématique de but final** : une vidéo plein écran jouée quand cette tenue marque le but décisif (joueur ou ordi), à la place du ralenti, du flash, du gros « BUT ! » et des confettis. Les autres tenues gardent l’effet habituel. Première cinématique : Ronaldo « Real Madrid 2017 », **une variante par adversaire** : le personnage adverse y joue le gardien.
+
+**Source Blender.** `art/Cinematiques/CR7_ButFinal/` contient `build_scene.py` (toute la scène est construite par script), le `CR7_ButFinal.blend` généré, les aperçus `apercus/`, les vidéos `renders/` et un README (storyboard détaillé). Style 2,5D : les sprites sont des plans avec alpha tournés vers la caméra ; ballon, cage et filet (clé de forme « Impact »), terrain de nuit, projecteurs, néons cyan et magenta, décor City Night en panorama, traînées, ondes de choc, étincelles et texte 3D sont en 3D. EEVEE, 1920 × 1080, 30 i/s, 250 images (8,3 s), bloom par le compositeur (Glare).
+
+Storyboard : plan large, CR7 pousse un peu le ballon à ≈ 28 m de la cage, court dessus, frappe de loin (impact à 2,3 s), le gardien plonge trop tard, lucarne à 3,3 s, filet, « BUT ! » doré, fondu au blanc.
+
+Poses utilisées (fournies par le stagiaire) :
+
+- Course de CR7 : `art/RonaldoMessi/Run/Ronaldo_Run1..8.png`, découpées de `Ronaldo_Run_Sheet.png` par `decouper_planche.py` (même dossier).
+- Frappe de CR7 : `art/RonaldoMessi/RonaldoActions/Ronaldo_Buteur_Frappe.png`.
+- Gardien : `<Perso>_Gardien_Attente.png` puis `<Perso>_Gardien_Plongeon.png` de chaque personnage (`art/RonaldoMessi/MessiActions/`, `RonaldoActions/`, `art/Neymar/Actions/`, `art/Benzema/Actions/`). Dessinées vers la droite, elles sont retournées pour que le gardien regarde CR7. Échelle : la pose d’attente mesure 0,78 × la taille réelle du joueur.
+
+**Rendu** (Blender 5.3, depuis la racine du dépôt), une exécution par adversaire, `--keeper Messi|Neymar|Benzema|Ronaldo` :
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P art/Cinematiques/CR7_ButFinal/build_scene.py -- --keeper Messi --preset draft --stills 22,45,69,96,112
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P art/Cinematiques/CR7_ButFinal/build_scene.py -- --keeper Messi --preset final --video
+```
+
+Le brouillon (960 × 540, 16 échantillons) écrit des PNG et une planche `planche_draft_vs_<Gardien>.png` dans `apercus/` (avec `--video` : `renders/..._brouillon.mp4`) ; le rendu final (64 échantillons) écrit `renders/CR7_2017_ButFinal_vs_<Gardien>.mp4`.
+
+**Export.** MP4 H.264, 1920 × 1080, 30 i/s, sans son, 9 Mb/s (≈ 9 Mo par variante). Les fichiers sont copiés de `renders/` vers `game/Assets/StreamingAssets/Cinematics/CR7_2017_ButFinal_vs_<Gardien>.mp4` : la version Web ne lit qu’une URL, pas un `VideoClip` importé. Le jeu les lit avec `VideoPlayer` en source URL (`Application.streamingAssetsPath`), dans une `RenderTexture` affichée par une `RawImage` plein écran (`VideoCinematicPlayer`, `FinalGoalCinematic`). Le module **Video** est activé dans `Packages/manifest.json`.
+
+**Choix de la vidéo.** Sur la tenue du buteur (rubrique Personnages du `RoundBootstrap`) : **Final Goal Cinematics By Opponent** (identifiant du personnage adverse → fichier), prioritaire sur **Final Goal Cinematic** (cinématique commune, vide pour CR7 2017). Le choix (`FinalGoalCinematicChoice`, couche Application) prend la variante de l’adversaire, sinon la cinématique commune, sinon aucune : un adversaire sans variante garde l’effet habituel. Côté ordi, l’adversaire est le personnage du joueur.
+
+**Comportement.** Chargement lancé dès la fin du round décisif ; si la vidéo n’est pas prête 3 s après, ou en cas d’erreur ou de fichier absent, l’effet habituel est joué. Pendant la vidéo : temps normal, musique baissée à 25 %, bruitages de frappe (2,3 s) et de but (3,3 s), Entrée, Espace ou clic pour passer. Ensuite, écran de fin (Rejouer, Menu). Rejouer et Menu libèrent lecteur, RenderTexture et canevas.
+
+**Ajouter un adversaire** (nouveau personnage face à CR7 2017) :
+
+1. Fournir ses poses `<Perso>_Gardien_Attente.png` et `<Perso>_Gardien_Plongeon.png` (fond transparent, regard à droite).
+2. Dans `build_scene.py`, ajouter une ligne au dictionnaire `KEEPERS` (dossier des poses, taille réelle), puis faire le brouillon `--keeper <Perso>`, regarder la planche et lancer le rendu final.
+3. Copier la vidéo dans `StreamingAssets/Cinematics/` et ajouter, sur la tenue Ronaldo « Real Madrid 2017 », une ligne **Opponent Id** (id du personnage) → **File** (`Cinematics/CR7_2017_ButFinal_vs_<Perso>.mp4`).
+4. Ajouter l’id à la liste `Opponents` de `FinalGoalCinematicTests`, lancer les tests PlayMode, puis les captures `CinematicCaptureTests` sur un poste avec décodeur vidéo.
+
+**Ajouter une cinématique à une autre tenue.** Copier le dossier `art/Cinematiques/CR7_ButFinal/`, changer le tireur, les couleurs et les chemins de sortie dans `build_scene.py`, rendre, puis renseigner la cinématique commune ou les variantes par adversaire de la tenue. Recaler `KickSeconds` et `ImpactSeconds` (`FinalGoalCinematic`) si les instants de frappe et de but changent.
+
 ## Informations à conserver
 
 | Asset | Story / usage | Source ou outil et paramètres | Fichier source | Export retenu | Vérification dans Unity |
@@ -118,9 +216,11 @@ La pose de célébration du gagnant reprend sa **Success Pose A** (B si A est vi
 | Ronaldo, Messi | Rappeurs joueur / ordi | PNG fournis par le stagiaire (fond transparent) | `art/RonaldoMessi/Ronaldo2017.png`, `Messi2016.png` | `Art/RonaldoMessi/*.png` : Sprite Single, 150 px/unité, pivot au bas des semelles ; `Ronaldo.prefab`, `Messi.prefab` (Flip X), tri 12, `MainMicro` inactif | Captures batch `VisualCaptureTests` : entiers, regards croisés, un seul micro chacun |
 | Décor City de nuit | Fond plein écran sans personnages, cages dessinées | PNG 1920 × 1080 fourni par le stagiaire | `art/RonaldoMessi/CityNight_Decor_1920x1080.png` | `Decor.prefab` : 102 px/unité (18,8 × 10,6 unités), sol de jeu à 887 px depuis le haut, tri −10 ; `CageDessinee.prefab` (`Cible`, `Sol` dans les filets dessinés) | Ballon qui finit dans la cage dessinée, aucun bord visible pendant les zooms |
 | Poses Ronaldo, Messi | 8 poses par rappeur, tirées au hasard sur « Parfait » | Planches fournies par le stagiaire, détourées (fond transparent) | `art/RonaldoMessi/Poses/Ronaldo_Pose1..8.png`, `Messi_Pose1..8.png` (1 et 4 : en l’air / jambe levée) | `Art/RonaldoMessi/Poses/*.png` : Sprite Single, pivot Bottom Center, 73 px/unité (Ronaldo, ≈ 5,8 unités debout) et 88 px/unité (Messi), calés sur la taille de tête de la pose de base ; `PoseSwitcher` des prefabs | Test PlayMode `PerfectPresses_ChangePose_ThenBasePoseForNextTurnAndGoal` ; captures batch : poses entières, regards croisés, un seul micro, tête de même taille |
+| Benzema (Real Madrid 2022), Neymar (Santos 2011) | Personnages 3 et 4 : pose de base, 6 poses de « Parfait », réussite A / B | PNG produits par Codex (GPT), déjà détourés (fond transparent, liseré sombre, sans halo blanc), recadrés au ras des pieds ; une image par pose, pas de planche | `art/Benzema/Benzema_Idle.png`, `Benzema_Pose1..6.png` ; `art/Neymar/Neymar_Idle.png`, `Neymar_Pose1..6.png` (5 : sautée) | `Art/Benzema/`, `Art/Neymar/` (poses dans `Poses/`) : Sprite Single, pivot Bottom Center, Bilinear, sans compression ni mipmaps ; 88 px/unité pour Benzema (≈ 5,7 unités, même taille de tête que Ronaldo) et 92 px/unité pour Neymar (≈ 5,55 unités, crête comprise), même PPU pour la pose de base et les poses ; `Benzema.prefab`, `Neymar.prefab` : tri 12, sans Flip X, sens natif Right, `MainMicro` inactif (micro dessiné), `Pied` devant ; Pose5 Lift 0,3 ; portraits recadrés à 0,35 | Tests `MatchupOrientationTests` ; captures `NewCharactersCaptureTests` : entiers, regards croisés, un seul micro, tailles comparées à Ronaldo et Messi |
 | Poses de réussite (QTE) | Réaction du rappeur après un QTE réussi, alternance A / B | Poses 1 et 5 des planches du stagiaire, provisoires en attendant les dessins d’après ses croquis | `art/RonaldoMessi/Poses/Ronaldo_Pose1.png`, `Ronaldo_Pose5.png`, `Messi_Pose1.png`, `Messi_Pose5.png` | Mêmes sprites que les poses de « Parfait » ; `PoseSwitcher` des prefabs : Success Pose A / B, durée 0,8 s, punch 1,15 | Test PlayMode `SuccessPoseTests` ; captures `5_reussite_A.png` et `6_reussite_B.png` |
 | Morceaux Bitume, Dernier Round | Beats en boucle au choix avant le match | `art/Musique/generer_beats.ps1` (synthèse C#, 48 kHz, 24 temps, accent au temps 20) | `art/Musique/Bitume_90BPM.wav`, `DernierRound_125BPM.wav`, le script | `Audio/*.wav` : Decompress On Load, PCM, préchargé ; liste Morceaux du `RoundBootstrap` (90 et 125 BPM, offset 0) | Tests `SongTimingTests`, `SongSelectionTests` ; captures `11_choix_morceau.png`, `12_jeu_125bpm.png` |
 | Ballon classique | Ballon blanc et noir | `art/RonaldoMessi/ballon_classique.ps1` (System.Drawing) | le script | `BallonClassique.png` 160 × 160, 206 px/unité, `BallonClassique.prefab` tri 20 | Captures batch |
+| Cinématique but final CR7 2017 (v2) | But décisif de Ronaldo « Real Madrid 2017 », une vidéo par adversaire (gardien) | Blender 5.3, EEVEE, script `build_scene.py --keeper` (sprites en 2,5D) ; poses du stagiaire : course `Ronaldo_Run1..8`, `Ronaldo_Buteur_Frappe`, `<Perso>_Gardien_Attente` et `_Plongeon` | `art/Cinematiques/CR7_ButFinal/build_scene.py`, `renders/` | `StreamingAssets/Cinematics/CR7_2017_ButFinal_vs_Messi|Neymar|Benzema|Ronaldo.mp4` : H.264 1920 × 1080, 30 i/s, 8,3 s, sans son ; tenue Ronaldo, liste Final Goal Cinematics By Opponent | Tests EditMode `FinalGoalCinematicChoiceTests`, PlayMode `FinalGoalCinematicTests` ; captures `CinematicCaptureTests` |
 
 Les modèles IA téléchargés, caches et clés API restent hors du dépôt. Les sources utiles, exports retenus et informations de production sont conservés avec le projet. Si une ressource externe est utilisée, conserver son origine et sa licence.
 

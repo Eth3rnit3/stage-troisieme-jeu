@@ -40,3 +40,7 @@
 .vscode/
 .idea/
 .utmp/
+
+# Rendus de la cinématique CR7 : doublons de game/Assets/StreamingAssets/Cinematics,
+# régénérés par art/Cinematiques/CR7_ButFinal/build_scene.py
+art/Cinematiques/CR7_ButFinal/renders/

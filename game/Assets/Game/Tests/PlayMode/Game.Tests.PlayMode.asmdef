@@ -6,6 +6,7 @@
         "Game.Application",
         "Game.Unity",
         "UnityEngine.UI",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

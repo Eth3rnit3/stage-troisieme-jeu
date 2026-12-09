@@ -5,15 +5,20 @@ namespace Game.Unity.Presentation
     /// <summary>
     /// Un footballeur à l'écran : racine aux pieds, visuel (retourné selon le sens du regard),
     /// point d'attache du micro et du ballon.
+    /// Orientation : <see cref="Facing"/> est le sens voulu par le côté (joueur à gauche = +1, vers la droite ;
+    /// ordi à droite = -1, vers la gauche) ; <see cref="NativeFacing"/> est le sens du prefab tel qu'il s'affiche.
+    /// Le visuel reçoit l'échelle x <see cref="VisualScaleX"/> = Facing × NativeFacing : tout ce qui est dans le prefab
+    /// (sprite et poses, MainMicro, Pied) est retourné ensemble, quel que soit le côté où joue le personnage.
     /// </summary>
     public sealed class ActorRig
     {
         public const string MicAnchorName = "MainMicro";
         public const string FootAnchorName = "Pied";
 
-        ActorRig(Transform root, Transform visual, Transform micAnchor, Transform footAnchor, int facing,
+        ActorRig(Transform root, Transform visual, Transform micAnchor, Transform footAnchor, int facing, int nativeFacing,
             PoseSwitcher poses)
         {
+            NativeFacing = nativeFacing;
             Root = root;
             Visual = visual;
             MicAnchor = micAnchor;
@@ -27,8 +32,12 @@ namespace Game.Unity.Presentation
         public Transform Visual { get; }
         public Transform MicAnchor { get; }
         public Transform FootAnchor { get; }
-        /// <summary>+1 regarde vers la droite, -1 vers la gauche.</summary>
+        /// <summary>Sens du regard voulu à l'écran : +1 vers la droite, -1 vers la gauche (vers l'adversaire).</summary>
         public int Facing { get; }
+        /// <summary>Sens du regard du prefab tel qu'il s'affiche (Flip X compris) : +1 vers la droite, -1 vers la gauche.</summary>
+        public int NativeFacing { get; }
+        /// <summary>Échelle x du visuel au repos : retourne le prefab s'il ne regarde pas déjà dans le sens voulu.</summary>
+        public int VisualScaleX => Facing * NativeFacing;
         /// <summary>Poses du sprite (changement sur « Parfait ») ; null si le prefab n'a pas de PoseSwitcher (forme provisoire).</summary>
         public PoseSwitcher Poses { get; }
 
@@ -37,28 +46,31 @@ namespace Game.Unity.Presentation
         {
             Visual.localPosition = Vector3.zero;
             Visual.localRotation = Quaternion.identity;
-            Visual.localScale = new Vector3(Facing, 1f, 1f);
+            Visual.localScale = new Vector3(VisualScaleX, 1f, 1f);
             if (Poses != null) Poses.ShowBasePose();
         }
 
-        public static ActorRig Create(Transform parent, string name, GameObject prefab, GameObject micPrefab,
+        /// <param name="nativeFacing">Sens du prefab tel qu'il s'affiche : +1 vers la droite, -1 vers la gauche (ignoré sans prefab).</param>
+        public static ActorRig Create(Transform parent, string name, GameObject prefab, int nativeFacing, GameObject micPrefab,
             Color jerseyColor, Vector3 position, int facing)
         {
+            nativeFacing = prefab != null && nativeFacing < 0 ? -1 : 1;
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
             root.position = position;
 
             var visual = new GameObject("Visuel").transform;
             visual.SetParent(root, false);
-            visual.localScale = new Vector3(facing, 1f, 1f);
+            visual.localScale = new Vector3(facing * nativeFacing, 1f, 1f);
 
             Transform micAnchor;
             Transform footAnchor;
             if (prefab != null)
             {
                 Object.Instantiate(prefab, visual, false);
-                micAnchor = FindDeep(visual, MicAnchorName) ?? CreateAnchor(visual, MicAnchorName, new Vector3(0.55f, 1.75f, 0f));
-                footAnchor = FindDeep(visual, FootAnchorName) ?? CreateAnchor(visual, FootAnchorName, new Vector3(0.35f, 0.08f, 0f));
+                // Ancres par défaut devant le personnage, dans le repère du prefab (donc du côté de son regard natif).
+                micAnchor = FindDeep(visual, MicAnchorName) ?? CreateAnchor(visual, MicAnchorName, new Vector3(0.55f * nativeFacing, 1.75f, 0f));
+                footAnchor = FindDeep(visual, FootAnchorName) ?? CreateAnchor(visual, FootAnchorName, new Vector3(0.35f * nativeFacing, 0.08f, 0f));
             }
             else
             {
@@ -71,7 +83,7 @@ namespace Game.Unity.Presentation
             else BuildPlaceholderMic(micAnchor);
 
             PoseSwitcher poses = visual.GetComponentInChildren<PoseSwitcher>(true);
-            return new ActorRig(root, visual, micAnchor, footAnchor, facing, poses);
+            return new ActorRig(root, visual, micAnchor, footAnchor, facing, nativeFacing, poses);
         }
 
         static void BuildPlaceholderBody(Transform visual, Color jersey)

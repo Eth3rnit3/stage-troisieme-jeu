@@ -47,6 +47,11 @@ namespace Game.Unity.Presentation
         FinalGoalDirector finalGoal;
         TurnCamera turnCamera;
         Camera worldCamera;
+        string playerCinematicFile;
+        string cpuCinematicFile;
+        AudioSource music;
+        Func<Transform, ICinematicPlayer> cinematicPlayerFactory;
+        FinalGoalCinematic finalCinematic;
 
         public PlayMatchUseCase Match => match;
         /// <summary>Round en cours (ou dernier round joué).</summary>
@@ -66,6 +71,8 @@ namespace Game.Unity.Presentation
         public bool InFinalSlowMotion => finalGoal != null && finalGoal.InSlowMotion;
         /// <summary>Phase de la séquence du but en cours (None hors séquence).</summary>
         public GoalPhase GoalPhase { get; private set; }
+        /// <summary>Cinématique du but final en cours ou jouée (null si le buteur n'en a pas).</summary>
+        public FinalGoalCinematic FinalCinematic => finalCinematic;
         /// <summary>Piste de notes du tour en cours affichée (false pendant la séquence du but).</summary>
         public bool TrackVisible => track != null && track.Visible;
 
@@ -87,6 +94,19 @@ namespace Game.Unity.Presentation
             turnCamera = new TurnCamera(worldCamera != null ? worldCamera.GetComponent<CameraFitter>() : null);
             hud.SetScoreboard(match.Match.Scoreboard.PlayerGoals, match.Match.Scoreboard.CpuGoals, false);
             BeginRound();
+        }
+
+        /// <summary>
+        /// Cinématiques de but final des tenues (fichiers de StreamingAssets, null = aucune), musique à baisser pendant la lecture
+        /// et fabrique du lecteur (null = <see cref="VideoCinematicPlayer"/> ; les tests injectent un faux lecteur).
+        /// </summary>
+        public void ConfigureFinalCinematics(string playerFile, string cpuFile, AudioSource music,
+            Func<Transform, ICinematicPlayer> playerFactory = null)
+        {
+            playerCinematicFile = string.IsNullOrWhiteSpace(playerFile) ? null : playerFile;
+            cpuCinematicFile = string.IsNullOrWhiteSpace(cpuFile) ? null : cpuFile;
+            this.music = music;
+            cinematicPlayerFactory = playerFactory;
         }
 
         /// <summary>Change le joueur automatique ; s'applique dès le round en cours (utilisé par les tests).</summary>
@@ -233,6 +253,7 @@ namespace Game.Unity.Presentation
         {
             turnCamera?.Restore();
             finalGoal?.Restore();
+            finalCinematic?.Dispose();
         }
 
         void CollectPresses(double now)
@@ -321,12 +342,23 @@ namespace Game.Unity.Presentation
         }
 
         static void ApplyPulse(ActorRig actor, float amount) =>
-            actor.Visual.localScale = new Vector3(actor.Facing * (1f - amount * 0.5f), 1f + amount, 1f);
+            actor.Visual.localScale = new Vector3(actor.VisualScaleX * (1f - amount * 0.5f), 1f + amount, 1f);
 
         IEnumerator PlayEnding()
         {
             RoundResult result = round.Battle.Result;
             bool playerWins = result.Outcome == RoundOutcome.PlayerWins;
+            // But décisif d'une tenue qui a une cinématique : chargement dès maintenant, pendant le bandeau et l'approche.
+            string cinematicFile = playerWins ? playerCinematicFile : cpuCinematicFile;
+            if (match.Match.IsOver && cinematicFile != null)
+            {
+                finalCinematic?.Dispose();
+                ICinematicPlayer player = cinematicPlayerFactory != null
+                    ? cinematicPlayerFactory(trackParent)
+                    : VideoCinematicPlayer.Create(trackParent);
+                finalCinematic = new FinalGoalCinematic(trackParent, player, music);
+                finalCinematic.Prepare(FinalGoalCinematic.UrlFor(cinematicFile));
+            }
             hud.ShowBanner(playerWins ? "Tu gagnes le round !" : "L'ordi gagne le round…", playerWins ? Win : Lose);
             yield return new WaitForSeconds(1.2f);
             hud.HideBanner();
@@ -341,7 +373,7 @@ namespace Game.Unity.Presentation
                 {
                     hud.SetScoreboard(scoreboard.PlayerGoals, scoreboard.CpuGoals, true);
                     if (decisive) hud.FlashScoreboard(playerWins);
-                }, decisive ? finalGoal : null, phase => GoalPhase = phase);
+                }, decisive ? finalGoal : null, phase => GoalPhase = phase, decisive ? finalCinematic : null);
                 // Laisse le dézoom se terminer avant d'afficher le résultat du match.
                 while (decisive && !finalGoal.Finished) yield return null;
             }
@@ -349,6 +381,8 @@ namespace Game.Unity.Presentation
             {
                 GoalPhase = GoalPhase.None;
                 if (decisive) finalGoal.Restore();
+                // Lecteur et RenderTexture libérés tout de suite (la cinématique reste consultable par les tests).
+                finalCinematic?.Dispose();
             }
             RoundsCompleted++;
 
