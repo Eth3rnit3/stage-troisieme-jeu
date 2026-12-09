@@ -122,23 +122,32 @@ Si la publication reste bloquée, conserver le build local qui fonctionne, docum
 
 Références : [déploiement Unity Web](https://docs.unity.com/en-us/engine/6000.5/manual/platform-specific/webgl/building-distribution/deploying), [source de publication GitHub Pages et accès aux dépôts privés](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-## Jeudi — test utilisateur et corrections
+## Jeudi 10 décembre — DualSense et difficulté à six actions
 
-- **Jeudi** : organiser un test utilisateur, corriger les problèmes et préparer la démo.
+**Objectif :** terminer un match avec une manette PS5 (DualSense), puis proposer un mode difficile à six actions distinctes. Conserver le mode normal à quatre directions et le clavier. Huit actions (ajout de Carré et Triangle) restent un bonus après validation des six actions. Kenzo choisit la disposition des symboles et la présentation des nouveaux contrôles.
 
-| Heure | Format | Objectif |
+La priorité est la DualSense branchée en USB sur le PC Windows de Kenzo, puis le même essai sur le build Web. La compatibilité doit être démontrée pour la combinaison réelle navigateur/OS/connexion ; elle n’est pas acquise parce que la manette fonctionne dans l’éditeur. Bluetooth reste un bonus. Le projet utilise déjà Unity Input System : examiner l’existant avant d’ajouter une dépendance.
+
+| Heure | Travail concret | Résultat attendu |
 |---|---|---|
-| 8 h 30–8 h 45 | Ensemble | Définir la priorité du jour et traiter les dépendances. |
-| 8 h 45–10 h 30 | Autonomie | Développer la story en cours et tester le comportement obtenu. |
-| 10 h 30–10 h 45 | Pause | — |
-| 10 h 45–11 h 45 | Autonomie | Poursuivre le développement ; préparer les questions du point technique. |
-| 11 h 45–12 h | Ensemble | Examiner les problèmes et décider de la suite. |
-| 12 h–14 h | Déjeuner | — |
-| 14 h–15 h 15 | Autonomie | Développer, tester et mettre à jour les tickets. |
-| 15 h 15–15 h 30 | Pause | — |
-| 15 h 30–16 h 30 | Autonomie | Poursuivre selon la priorité du jour ; jeudi, exploiter les retours du test utilisateur. |
-| 16 h 30–16 h 45 | Ensemble | Démonstration des avancées et validation des critères d’acceptation. |
-| 16 h 45–17 h | Autonomie | Mettre à jour le carnet et préparer la reprise. |
+| 8 h 30–8 h 45 | Avec David : montrer la version actuelle, confirmer la manette disponible et choisir les correspondances des commandes. | Schéma des quatre directions, du QTE et des commandes de menu ; pas de conflit entre note et QTE dans la même phase. |
+| 8 h 45–9 h 30 | Brancher la DualSense en USB, identifier les contrôles réellement reçus dans Unity et dans le navigateur. Chercher la procédure soi-même, demander aux assistants une explication ciblée en cas de blocage. | Liste des contrôles reconnus et environnement exact ; premier appui observé dans les deux environnements. |
+| 9 h 30–10 h 30 | Relier la croix directionnelle aux quatre actions existantes, puis prévoir le QTE, le choix du morceau, le démarrage et Rejouer. | Un match normal jouable à la manette, clavier conservé. Un appui maintenu ne produit pas de notes répétées artificiellement. |
+| 10 h 30–10 h 45 | Pause. | — |
+| 10 h 45–11 h 45 | Tester les quatre directions, le QTE, le match complet et Rejouer. Débrancher la manette : pas de crash, clavier utilisable ; reconnecter et vérifier sa reprise. Refaire le test sur le build Web, publié si disponible. | Résultats réels dans le ticket manette, avec navigateur, OS et USB ; pas de compatibilité Bluetooth annoncée sans essai. |
+| 11 h 45–12 h | Avec David : démontrer un match normal et expliquer comment une entrée manette devient la même action de jeu qu’une touche clavier. | Vérification de la story manette ; identifier un éventuel blocage avant d’ajouter des actions. |
+| 12 h–14 h | Déjeuner. | — |
+| 14 h–14 h 30 | Dessiner le mode difficile : quatre directions + Croix + Rond, six symboles distincts et leurs équivalents clavier. Choisir avec Kenzo une disposition lisible et un motif introduisant progressivement les nouveaux boutons. | Commandes affichées avant le match, disposition approuvée par Kenzo, aucune action impossible ou ambiguë. |
+| 14 h 30–15 h 15 | Implémenter le choix Normal/Difficile avant le match. Ajouter deux types d’action au motif, leur jugement et leur affichage. Garder le même morceau et le même tempo pour comparer ; préserver le mode normal. | Six actions réellement distinctes ; le bouton voisin ne valide pas la note attendue. Aucune obligation d’appuis simultanés dans ce premier mode. |
+| 15 h 15–15 h 30 | Pause. | — |
+| 15 h 30–16 h | Vérifier les six actions, réussite/erreur/note manquée, CPU compatible avec les nouveaux motifs et choix de difficulté conservé dans Rejouer. Exécuter les tests ciblés des règles modifiées et vérifier la Console. | Résultats consignés ; le mode normal reste jouable. Domain/Application restent indépendants de Unity et de la manette. |
+| 16 h–16 h 30 | Faire tester les deux modes à une autre personne avec le même morceau ; relever les erreurs de lecture ou de correspondance. Ajuster un problème prioritaire puis reconstruire/publier le build Web si disponible. | Comparaison réelle des deux modes, version identifiée et commandes compréhensibles sans explications continues. |
+| 16 h 30–16 h 45 | Avec David : démontrer les deux modes et expliquer le parcours bouton physique → action logique → jugement → affichage. Retrouver soi-même une correspondance dans le projet et expliquer comment la changer. | Validation des critères ensemble et résultat de l’exercice de compréhension dans #7. |
+| 16 h 45–17 h | Compléter tickets, README et carnet : commandes, versions testées, limites connues, commits. Committer, pousser et noter la version prévue pour vendredi. | Procédure de lancement et de test reproductible. |
+
+**Si le temps manque :** livrer la manette fiable en mode normal, puis les six actions. Reporter Bluetooth, huit actions, vibrations et gâchettes adaptatives. Si la publication Web de mercredi est encore bloquée, le signaler au point du matin et décider avec David du temps réservé à sa résolution. Une seule story de développement en cours.
+
+Références : [Unity Input System — périphériques Web](https://github.com/Unity-Technologies/InputSystem/blob/develop/Packages/com.unity.inputsystem/Documentation~/supported-devices-reference.md), [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API/Using_the_Gamepad_API).
 
 ## Vendredi — revue et rétrospective
 
