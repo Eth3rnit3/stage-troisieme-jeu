@@ -33,5 +33,8 @@ namespace Game.Unity.Presentation
 
         public Color playerColor = new Color(0.15f, 0.45f, 1f);
         public Color cpuColor = new Color(0.95f, 0.25f, 0.25f);
+
+        [Tooltip("Effet de but : gerbe de particules dans la cage, aux couleurs du buteur. Voir doc/ASSETS.md, « Effet de but ».")]
+        public GoalEffectSettings goalEffect = new GoalEffectSettings();
     }
 }

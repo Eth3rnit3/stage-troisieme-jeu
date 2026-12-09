@@ -185,11 +185,15 @@ namespace Game.Tests.PlayMode
                 yield return null;
             }
 
-            // Crochet, tir et but : pose de base pour les deux (après une éventuelle pose de réussite du QTE de l'ordi).
+            // Crochet, tir et but : pose de base pour les deux (après une éventuelle pose de réussite du QTE de l'ordi),
+            // sauf la pose de célébration du gagnant (le joueur parfait) pendant la célébration du but (story #6).
             while (controller.RoundsCompleted < 1)
             {
-                if (!playerPoses.IsShowingSuccessPose)
+                if (!playerPoses.IsShowingSuccessPose && !playerPoses.IsCelebrating)
                     Assert.AreEqual(playerPoses.BasePose, playerRenderer.sprite, "Pose de base pendant la séquence du but (joueur).");
+                if (playerPoses.IsCelebrating)
+                    Assert.AreEqual(GoalPhase.Celebration, controller.GoalPhase, "Célébration seulement après l'entrée du ballon.");
+                Assert.IsFalse(cpuPoses.IsCelebrating, "Le perdant ne célèbre pas.");
                 if (!cpuPoses.IsShowingSuccessPose)
                     Assert.AreEqual(cpuPoses.BasePose, cpuRenderer.sprite, "Pose de base pendant la séquence du but (ordi).");
                 yield return null;

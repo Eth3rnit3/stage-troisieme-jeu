@@ -148,8 +148,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61d6190823b3e724abc62a6b09ee8324, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Unity::Game.Unity.Bootstrap.RoundBootstrap
-  bpm: 100
-  beatOffsetSeconds: 0
+  songs:
+  - displayName: Bitume
+    clip: {fileID: 8300000, guid: 77238c3839cd456abac29f6d646da256, type: 3}
+    bpm: 90
+    beatOffsetSeconds: 0
+  - displayName: Dernier Round
+    clip: {fileID: 8300000, guid: 27cb2fc67efc4d469f5a22e0b5485fca, type: 3}
+    bpm: 125
+    beatOffsetSeconds: 0
+  autoPlaySongIndex: 0
   introBeats: 4
   perfectWindowSeconds: 0.07
   okWindowSeconds: 0.15
@@ -163,7 +171,6 @@ MonoBehaviour:
   cpuQteChance: 0.7
   pauseBetweenTurnsSeconds: 1.5
   cpuSeed: 0
-  beatClip: {fileID: 0}
   beatVolume: 0.8
   sounds:
     perfect: {fileID: 0}

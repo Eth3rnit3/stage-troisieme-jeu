@@ -5,7 +5,8 @@ namespace Game.Unity.Presentation
 {
     /// <summary>
     /// Change le sprite d'un rappeur : pose de base, une pose tirée au hasard (à chaque « Parfait »),
-    /// ou une pose de réussite après un QTE réussi (alternance A, B, A…, puis retour automatique à la pose de base).
+    /// ou une pose de réussite après un QTE réussi (alternance A, B, A…, puis retour automatique à la pose de base),
+    /// ou une pose de célébration tenue pendant la célébration d'un but.
     /// À placer sur le GameObject qui porte le SpriteRenderer du prefab ; le Flip X du SpriteRenderer est conservé.
     /// Pur affichage : aucune règle de jeu ici. Conventions des poses : voir doc/ASSETS.md.
     /// </summary>
@@ -51,6 +52,7 @@ namespace Game.Unity.Presentation
         int currentSuccessPose = -1;
         int nextSuccessPose;
         float successStartTime;
+        bool celebrating;
 
         public Sprite BasePose { get { EnsureInitialized(); return basePose; } }
         public Sprite CurrentSprite { get { EnsureInitialized(); return spriteRenderer.sprite; } }
@@ -58,7 +60,10 @@ namespace Game.Unity.Presentation
         public int CurrentPoseIndex => currentPose;
         public int PoseCount => poses.Length;
         public Sprite PoseSprite(int index) => poses[index].sprite;
-        public bool IsShowingBasePose => currentPose < 0 && currentSuccessPose < 0;
+        public bool IsShowingBasePose => currentPose < 0 && currentSuccessPose < 0 && !celebrating;
+
+        /// <summary>Vrai pendant la célébration d'un but (<see cref="ShowCelebrationPose"/>), jusqu'au retour à la pose de base.</summary>
+        public bool IsCelebrating => celebrating;
 
         /// <summary>Vrai pendant la réaction à un QTE réussi.</summary>
         public bool IsShowingSuccessPose => currentSuccessPose >= 0;
@@ -137,7 +142,22 @@ namespace Game.Unity.Presentation
             transform.localScale = baseLocalScale * successPunchScale;
         }
 
-        /// <summary>Revient à la pose de base, pieds au sol, et annule une réaction au QTE en cours.</summary>
+        /// <summary>
+        /// Célébration d'un but : pose de réussite A (B si A est vide), tenue jusqu'au prochain <see cref="ShowBasePose"/>
+        /// (fin de la séquence du but, round suivant, Rejouer). Ne change pas l'alternance A / B des QTE.
+        /// Retourne false, sans rien changer, si aucune pose de réussite n'est assignée.
+        /// </summary>
+        public bool ShowCelebrationPose()
+        {
+            EnsureInitialized();
+            Pose pose = successPoseA.sprite != null ? successPoseA : successPoseB;
+            if (pose.sprite == null) return false;
+            Apply(-1, pose.sprite, pose.lift);
+            celebrating = true;
+            return true;
+        }
+
+        /// <summary>Revient à la pose de base, pieds au sol, et annule une réaction au QTE ou une célébration en cours.</summary>
         public void ShowBasePose()
         {
             EnsureInitialized();
@@ -150,6 +170,7 @@ namespace Game.Unity.Presentation
         {
             currentPose = index;
             currentSuccessPose = -1;
+            celebrating = false;
             spriteRenderer.sprite = sprite;
             transform.localPosition = baseLocalPosition + new Vector3(0f, lift, 0f);
             transform.localScale = baseLocalScale;

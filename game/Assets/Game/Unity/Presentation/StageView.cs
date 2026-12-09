@@ -19,6 +19,8 @@ namespace Game.Unity.Presentation
         public GoalView PlayerGoal { get; private set; }
         /// <summary>But de droite, défendu par l'ordinateur.</summary>
         public GoalView CpuGoal { get; private set; }
+        /// <summary>Effet joué une fois par but dans la cage (gerbe de particules par défaut).</summary>
+        public IGoalEffect GoalEffect { get; private set; }
 
         public static StageView Build(Transform parent, RoundVisualAssets assets)
         {
@@ -43,6 +45,8 @@ namespace Game.Unity.Presentation
                     new Vector3(-ActorDistanceFromCenter, GroundY, 0f), 1),
                 Cpu = ActorRig.Create(root, "Ordi", assets.cpuPrefab, assets.micPrefab, assets.cpuColor,
                     new Vector3(ActorDistanceFromCenter, GroundY, 0f), -1),
+                // Pour remplacer l'effet (flash, texte « BUT ! »…), créer ici un autre IGoalEffect.
+                GoalEffect = GoalParticles.Create(root, assets.goalEffect),
             };
 
             if (assets.ballPrefab != null)
@@ -62,9 +66,10 @@ namespace Game.Unity.Presentation
             return view;
         }
 
-        /// <summary>Remet les deux footballeurs et le ballon à leur place de départ, avant chaque round.</summary>
+        /// <summary>Remet les deux footballeurs et le ballon à leur place de départ, en pose de base, et efface l'effet de but, avant chaque round.</summary>
         public void ResetForRound()
         {
+            GoalEffect?.Clear();
             Player.Root.position = new Vector3(-ActorDistanceFromCenter, GroundY, 0f);
             Cpu.Root.position = new Vector3(ActorDistanceFromCenter, GroundY, 0f);
             Player.ResetPose();

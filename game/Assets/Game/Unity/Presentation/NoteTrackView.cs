@@ -147,6 +147,9 @@ namespace Game.Unity.Presentation
             root.transform.localPosition = position;
         }
 
+        /// <summary>Vrai si les flèches de la piste sont affichées.</summary>
+        public bool Visible => root != null && root.activeSelf;
+
         public void SetVisible(bool visible)
         {
             if (root.activeSelf != visible) root.SetActive(visible);

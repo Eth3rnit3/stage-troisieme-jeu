@@ -442,7 +442,7 @@ namespace Game.Unity.Presentation
             return text;
         }
 
-        static Font LoadBuiltinFont()
+        internal static Font LoadBuiltinFont()
         {
             Font builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return builtin != null ? builtin : Font.CreateDynamicFontFromOSFont("Arial", 32);

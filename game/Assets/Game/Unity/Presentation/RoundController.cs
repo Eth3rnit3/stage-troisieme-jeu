@@ -64,6 +64,10 @@ namespace Game.Unity.Presentation
         public bool IsMatchComplete { get; private set; }
         /// <summary>Vrai pendant le ralenti du but décisif.</summary>
         public bool InFinalSlowMotion => finalGoal != null && finalGoal.InSlowMotion;
+        /// <summary>Phase de la séquence du but en cours (None hors séquence).</summary>
+        public GoalPhase GoalPhase { get; private set; }
+        /// <summary>Piste de notes du tour en cours affichée (false pendant la séquence du but).</summary>
+        public bool TrackVisible => track != null && track.Visible;
 
         public void Initialize(PlayMatchUseCase match, StageView stage, Transform trackParent, HudView hud,
             SfxPlayer sfx, RoundSoundAssets sounds, AutoPlayMode autoPlay, double secondsPerBeat, double firstNoteTime)
@@ -306,7 +310,8 @@ namespace Game.Unity.Presentation
         void PulseActors(double now, float deltaTime)
         {
             if (double.IsInfinity(now) || secondsPerBeat <= 0) return;
-            double beats = now / secondsPerBeat;
+            // Phase mesurée depuis la première flèche (toujours sur un temps) : tient compte du décalage du morceau.
+            double beats = (now - firstNoteTime) / secondsPerBeat;
             float phase = (float)(beats - Math.Floor(beats));
             float beatPulse = now >= 0 ? (1f - phase) * (1f - phase) * 0.05f : 0f;
             playerPunch = Mathf.Max(0f, playerPunch - deltaTime * 5f);
@@ -336,12 +341,13 @@ namespace Game.Unity.Presentation
                 {
                     hud.SetScoreboard(scoreboard.PlayerGoals, scoreboard.CpuGoals, true);
                     if (decisive) hud.FlashScoreboard(playerWins);
-                }, decisive ? finalGoal : null);
+                }, decisive ? finalGoal : null, phase => GoalPhase = phase);
                 // Laisse le dézoom se terminer avant d'afficher le résultat du match.
                 while (decisive && !finalGoal.Finished) yield return null;
             }
             finally
             {
+                GoalPhase = GoalPhase.None;
                 if (decisive) finalGoal.Restore();
             }
             RoundsCompleted++;

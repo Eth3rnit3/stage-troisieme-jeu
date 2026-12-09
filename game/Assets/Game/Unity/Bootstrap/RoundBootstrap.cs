@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using Game.Application;
+using Game.Domain;
 using Game.Unity.Infrastructure;
 using Game.Unity.Presentation;
 using UnityEngine;
@@ -10,17 +13,20 @@ using UnityEngine.InputSystem.UI;
 namespace Game.Unity.Bootstrap
 {
     /// <summary>
-    /// Point d'entrée de la scène Round : lit les réglages de l'Inspecteur, crée les objets
-    /// et relie match, horloge audio, visuels et interface. Le bouton Rejouer reconstruit tout (nouveau match à 0–0).
+    /// Point d'entrée de la scène Round : affiche le choix du morceau, puis lit les réglages de l'Inspecteur,
+    /// applique le morceau choisi (clip, tempo, décalage), crée les objets et relie match, horloge audio,
+    /// visuels et interface. Le bouton Rejouer reconstruit tout (nouveau match à 0–0) avec le même morceau.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RoundBootstrap : MonoBehaviour
     {
+        [Header("Morceaux")]
+        [Tooltip("Morceaux proposés avant le match : fichier audio, nom affiché, tempo et instant du premier temps. Liste vide = beat provisoire à 100 BPM.")]
+        [SerializeField] List<SongAsset> songs = new List<SongAsset>();
+        [Tooltip("Morceau joué directement, sans écran de choix, quand le mode automatique (Test) est actif : index dans la liste (0 = premier).")]
+        [SerializeField, Min(0)] int autoPlaySongIndex = 0;
+
         [Header("Rythme")]
-        [Tooltip("Tempo du beat (BPM). À changer si tu remplaces le beat.")]
-        [SerializeField, Min(30f)] float bpm = 100f;
-        [Tooltip("Instant (en secondes) du premier temps dans le fichier audio du beat.")]
-        [SerializeField, Min(0f)] float beatOffsetSeconds = 0f;
         [Tooltip("Temps de décompte avant la première flèche.")]
         [SerializeField, Min(1)] int introBeats = 4;
         [Tooltip("Écart maximal (s) pour un « Parfait ».")]
@@ -52,8 +58,6 @@ namespace Game.Unity.Bootstrap
         [SerializeField] int cpuSeed = 0;
 
         [Header("Audio")]
-        [Tooltip("Beat du round (joué en boucle). Vide = beat provisoire synthétisé à 100 BPM.")]
-        [SerializeField] AudioClip beatClip;
         [SerializeField, Range(0f, 1f)] float beatVolume = 0.8f;
         [Tooltip("Bruitages. Un champ vide = son provisoire.")]
         [SerializeField] RoundSoundAssets sounds = new RoundSoundAssets();
@@ -63,45 +67,115 @@ namespace Game.Unity.Bootstrap
         [SerializeField] RoundVisualAssets visuals = new RoundVisualAssets();
 
         [Header("Test")]
-        [Tooltip("Joue tout seul : PerfectPlayer fait gagner le joueur, MissEverything fait gagner l'ordinateur.")]
+        [Tooltip("Joue tout seul : PerfectPlayer fait gagner le joueur, MissEverything fait gagner l'ordinateur. Hors Off, l'écran de choix est sauté.")]
         [SerializeField] AutoPlayMode autoPlay = AutoPlayMode.Off;
 
+        static readonly SongAsset PlaceholderSong = new SongAsset();
+
         GameObject runtimeRoot;
+        GameObject menuRoot;
         AudioClip placeholderBeat;
         float placeholderBeatBpm;
         RoundSoundAssets placeholderSounds;
+        int selectedSong = -1;
 
         public RoundController Controller { get; private set; }
+        /// <summary>Écran de choix du morceau, null quand il n'est pas affiché.</summary>
+        public SongSelectView SongMenu { get; private set; }
+        /// <summary>Index du morceau du match en cours (-1 avant le premier choix).</summary>
+        public int SelectedSongIndex => selectedSong;
+        /// <summary>Morceau du match en cours (null avant le premier choix).</summary>
+        public SongDefinition CurrentSong { get; private set; }
+        /// <summary>Clip joué par le match en cours.</summary>
+        public AudioClip CurrentClip { get; private set; }
+
+        /// <summary>Morceaux proposés (le beat provisoire si la liste de l'Inspecteur est vide).</summary>
+        public IReadOnlyList<SongDefinition> SongDefinitions
+        {
+            get
+            {
+                var list = new List<SongDefinition>();
+                foreach (SongAsset song in Songs) list.Add(song.ToDefinition());
+                return list;
+            }
+        }
+
+        IReadOnlyList<SongAsset> Songs => songs != null && songs.Count > 0 ? songs : new[] { PlaceholderSong };
+
+        int AutoPlaySongIndex => Mathf.Clamp(autoPlaySongIndex, 0, Songs.Count - 1);
 
         void Start()
         {
-            if (runtimeRoot == null) Build();
+            if (runtimeRoot != null || menuRoot != null) return;
+            if (autoPlay != AutoPlayMode.Off) ChooseSong(AutoPlaySongIndex);
+            else ShowSongMenu();
         }
 
-        /// <summary>Recommence un match à 0–0 (bouton Rejouer).</summary>
+        /// <summary>Affiche l'écran de choix du morceau devant le terrain ; le match est construit après le choix.</summary>
+        public void ShowSongMenu()
+        {
+            DestroyRuntime();
+            DestroyMenu();
+            EnsureCamera();
+            EnsureEventSystem();
+            var labels = new List<string>();
+            foreach (SongDefinition definition in SongDefinitions) labels.Add(definition.Label);
+
+            menuRoot = new GameObject("Choix du morceau (exécution)");
+            menuRoot.transform.SetParent(transform, false);
+            StageView.Build(menuRoot.transform, visuals);
+            SongMenu = SongSelectView.Create(menuRoot.transform, labels, visuals.uiFont, ChooseSong);
+        }
+
+        /// <summary>Retient le morceau <paramref name="index"/>, puis construit et lance un match à 0–0.</summary>
+        public void ChooseSong(int index)
+        {
+            if (index < 0 || index >= Songs.Count)
+                throw new ArgumentOutOfRangeException(nameof(index), $"Aucun morceau d'index {index} (il y en a {Songs.Count}).");
+            selectedSong = index;
+            Restart();
+        }
+
+        /// <summary>Recommence un match à 0–0 avec le même morceau (bouton Rejouer).</summary>
         public void Restart()
         {
-            if (runtimeRoot != null)
-            {
-                runtimeRoot.SetActive(false);
-                Destroy(runtimeRoot);
-            }
+            if (selectedSong < 0 || selectedSong >= Songs.Count) selectedSong = AutoPlaySongIndex;
+            DestroyMenu();
+            DestroyRuntime();
             Build();
         }
 
-        /// <summary>Recommence un match avec un autre mode de jeu automatique (utilisé par les tests).</summary>
+        /// <summary>Recommence un match avec un autre mode de jeu automatique (utilisé par les tests). Sans morceau choisi, prend celui du mode automatique.</summary>
         public void Restart(AutoPlayMode mode)
         {
             autoPlay = mode;
             Restart();
         }
 
+        void DestroyMenu()
+        {
+            SongMenu = null;
+            if (menuRoot == null) return;
+            // Désactivé tout de suite : Destroy n'agit qu'en fin de frame.
+            menuRoot.SetActive(false);
+            Destroy(menuRoot);
+            menuRoot = null;
+        }
+
+        void DestroyRuntime()
+        {
+            if (runtimeRoot == null) return;
+            runtimeRoot.SetActive(false);
+            Destroy(runtimeRoot);
+            runtimeRoot = null;
+        }
+
         void Build()
         {
+            SongAsset song = Songs[selectedSong];
+            SongDefinition definition = song.ToDefinition();
             var settings = new RoundSettings
             {
-                Bpm = bpm,
-                BeatOffsetSeconds = beatOffsetSeconds,
                 IntroBeats = introBeats,
                 PerfectWindowSeconds = perfectWindowSeconds,
                 OkWindowSeconds = Mathf.Max(okWindowSeconds, perfectWindowSeconds),
@@ -115,9 +189,18 @@ namespace Game.Unity.Bootstrap
                 PauseBetweenTurnsSeconds = pauseBetweenTurnsSeconds,
                 GoalsToWin = goalsToWin,
             };
+            // Le clip, le tempo et le décalage du morceau sont appliqués ensemble, avant de construire le match.
+            definition.ApplyTo(settings);
+            AudioClip clip = song.clip != null ? song.clip : GetPlaceholderBeat(song.bpm);
+            CurrentSong = definition;
+            CurrentClip = clip;
+
             // Valide les réglages tout de suite (exception claire dans la Console si l'Inspecteur est incohérent).
-            RoundRulesFactory.Create(settings);
+            RoundRules firstRules = RoundRulesFactory.Create(settings, BeatPattern.ForRound(0));
             _ = settings.CpuSkill;
+            if (song.clip != null && song.clip.length + 0.001f < firstRules.QteEnd)
+                Debug.LogWarning($"[RoundBootstrap] « {definition.DisplayName} » dure {song.clip.length:0.###} s : " +
+                    $"le clip repart en boucle avant la fin du QTE ({firstRules.QteEnd:0.###} s).", this);
 
             EnsureCamera();
             EnsureEventSystem();
@@ -129,7 +212,7 @@ namespace Game.Unity.Bootstrap
             musicSource.playOnAwake = false;
             musicSource.loop = true;
             musicSource.volume = beatVolume;
-            musicSource.clip = beatClip != null ? beatClip : GetPlaceholderBeat();
+            musicSource.clip = clip;
             var sfxSource = runtimeRoot.AddComponent<AudioSource>();
             sfxSource.playOnAwake = false;
 
@@ -145,7 +228,7 @@ namespace Game.Unity.Bootstrap
                 autoPlay, settings.SecondsPerBeat, settings.FirstNoteTime);
         }
 
-        AudioClip GetPlaceholderBeat()
+        AudioClip GetPlaceholderBeat(float bpm)
         {
             if (placeholderBeat == null || !Mathf.Approximately(placeholderBeatBpm, bpm))
             {

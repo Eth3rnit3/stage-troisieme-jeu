@@ -182,6 +182,61 @@ namespace Game.Tests.PlayMode
             Debug.Log("[Captures] Dossier : " + folder);
         }
 
+        /// <summary>Écran de choix du morceau (11_choix_morceau.png), puis tour du joueur sur « Dernier Round » à 125 BPM (12_jeu_125bpm.png).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator CaptureSongMenuAndFastSong()
+        {
+            folder = Path.Combine(Path.GetTempPath(), "RoundCaptures");
+            Directory.CreateDirectory(folder);
+
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+#else
+            yield return SceneManager.LoadSceneAsync("Round");
+#endif
+            yield return null;
+            RoundBootstrap bootstrap = Object.FindAnyObjectByType<RoundBootstrap>();
+            Assert.IsNotNull(bootstrap);
+            Assert.IsNotNull(bootstrap.SongMenu, "L'écran de choix doit être affiché.");
+
+            camera = Camera.main;
+            target = new RenderTexture(1920, 1080, 24);
+            camera.targetTexture = target;
+            try
+            {
+                RenderCanvasInCapture(bootstrap);
+                yield return null;
+                Capture("11_choix_morceau.png");
+
+                bootstrap.SongMenu.Navigate(1);
+                bootstrap.SongMenu.ConfirmHighlighted();
+                yield return null;
+                RoundController controller = bootstrap.Controller;
+                Assert.AreEqual(125, bootstrap.CurrentSong.Bpm);
+                controller.SetAutoPlay(AutoPlayMode.PerfectPlayer);
+                RenderCanvasInCapture(bootstrap);
+
+                yield return Wait(() => controller.UseCase.Battle.PlayerTurn.Score >= 500, "tour du joueur à 125 BPM");
+                yield return new WaitForSecondsRealtime(0.1f);
+                Capture("12_jeu_125bpm.png");
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                target.Release();
+            }
+            Debug.Log("[Captures] Dossier : " + folder);
+        }
+
+        void RenderCanvasInCapture(RoundBootstrap bootstrap)
+        {
+            Canvas canvas = bootstrap.GetComponentInChildren<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 1f;
+        }
+
         void Capture(string fileName)
         {
             var previous = RenderTexture.active;
