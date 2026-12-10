@@ -39,7 +39,9 @@ namespace Game.Unity.Presentation
         static readonly Color DisabledColor = new Color(.45f, .48f, .55f, 1f);
         static readonly Color HintColor = new Color(1f, 1f, 1f, .75f);
 
-        const string NavigationHint = "Flèches : choisir   ·   Entrée : valider   ·   Échap : retour";
+        // Aides du bas de l'écran : clavier / manette, lues dans GameControls (elles suivent un changement de correspondance).
+        static string NavigationHint => "Flèches / croix directionnelle : choisir   ·   " +
+            GameControls.Hint((GameAction.Confirm, "valider"), (GameAction.Back, "retour"));
         static readonly Vector2 CellSize = new Vector2(196f, 196f);
         const float CellGap = 22f;
         const int GridColumns = 3;
@@ -213,7 +215,7 @@ namespace Game.Unity.Presentation
             // L'écran vient d'être construit (par une touche ou un clic de cette frame) : la même touche ne compte pas deux fois.
             if (finished || Time.frameCount == builtFrame) return;
 
-            if (MenuKeys.Back)
+            if (GameControls.Pressed(GameAction.Back))
             {
                 Back();
                 return;
@@ -223,10 +225,10 @@ namespace Game.Unity.Presentation
             {
                 case SetupStep.Versus:
                     versusLeft -= dt;
-                    if (MenuKeys.Confirm || versusLeft <= 0f) Advance();
+                    if (GameControls.Pressed(GameAction.Confirm) || versusLeft <= 0f) Advance();
                     return;
                 case SetupStep.Song:
-                    int digit = MenuKeys.Digit();
+                    int digit = GameControls.Digit();
                     if (digit >= 0 && SongMenu != null && digit < SongMenu.Count)
                     {
                         SongMenu.Choose(digit);
@@ -235,10 +237,10 @@ namespace Game.Unity.Presentation
                     break;
             }
 
-            int dx = (MenuKeys.Right ? 1 : 0) - (MenuKeys.Left ? 1 : 0);
-            int dy = (MenuKeys.Down ? 1 : 0) - (MenuKeys.Up ? 1 : 0);
+            int dx = (GameControls.Pressed(GameAction.Right) ? 1 : 0) - (GameControls.Pressed(GameAction.Left) ? 1 : 0);
+            int dy = (GameControls.Pressed(GameAction.Down) ? 1 : 0) - (GameControls.Pressed(GameAction.Up) ? 1 : 0);
             if (dx != 0 || dy != 0) Navigate(dx, dy);
-            if (MenuKeys.Confirm) Confirm();
+            if (GameControls.Pressed(GameAction.Confirm)) Confirm();
         }
 
         /// <summary>Filet de sécurité : un contrôle du menu sélectionné (clic) rend aussitôt le focus.</summary>
@@ -362,7 +364,7 @@ namespace Game.Unity.Presentation
 
         void BuildTitle()
         {
-            hint.text = "Entrée : jouer   ·   M : couper le son";
+            hint.text = GameControls.Hint((GameAction.Confirm, "jouer"), (GameAction.Mute, "couper le son"));
             Text title = CreateText(screen, "NomDuJeu", new Vector2(0f, 190f), new Vector2(1800f, 200f), 150, Color.white);
             title.GetComponent<Outline>().effectDistance = new Vector2(7f, -7f);
             title.text = content.Title;
@@ -544,7 +546,8 @@ namespace Game.Unity.Presentation
 
         void BuildSongSelect()
         {
-            hint.text = "Échap : retour";
+            hint.text = "Flèches / croix directionnelle : choisir   ·   " +
+                GameControls.Hint((GameAction.Confirm, "jouer ce morceau"), (GameAction.Back, "retour"));
             SongMenu = SongSelectView.CreateEmbedded(screen, content.SongLabels, font, flow.Cursor, index =>
             {
                 if (finished || flow.Step != SetupStep.Song || !flow.SetCursor(index)) return;
@@ -554,7 +557,7 @@ namespace Game.Unity.Presentation
 
         void BuildVersus()
         {
-            hint.text = "Entrée : passer   ·   Échap : retour";
+            hint.text = GameControls.Hint((GameAction.Confirm, "passer"), (GameAction.Back, "retour"));
             shade.color = new Color(.015f, .026f, .045f, .5f);
             versusLeft = Mathf.Max(0.1f, content.VersusSeconds);
 

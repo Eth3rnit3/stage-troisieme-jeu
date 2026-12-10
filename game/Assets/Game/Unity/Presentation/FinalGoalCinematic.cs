@@ -114,7 +114,7 @@ namespace Game.Unity.Presentation
                 if (!hit && t >= ImpactAt) { hit = true; onImpact?.Invoke(); }
                 if (player.State == CinematicState.Finished || player.State == CinematicState.Failed) break;
                 float elapsed = Time.unscaledTime - start;
-                if (elapsed >= SkipGuardSeconds && MenuKeys.SkipCinematic) { Skipped = true; break; }
+                if (elapsed >= SkipGuardSeconds && GameControls.Pressed(GameAction.Skip)) { Skipped = true; break; }
                 if (elapsed >= MaxPlaySeconds) break;
                 yield return null;
             }

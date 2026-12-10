@@ -138,6 +138,8 @@ namespace Game.Unity.Bootstrap
         public AudioClip CurrentClip { get; private set; }
         /// <summary>Réglage du volume (bouton en bas à droite), présent sur l'écran de choix, en jeu et en fin de match.</summary>
         public VolumeView Volume { get; private set; }
+        /// <summary>Messages de branchement / débranchement de la manette, créés une fois et gardés d'un match à l'autre.</summary>
+        public GamepadStatusView GamepadStatus { get; private set; }
 
         /// <summary>Morceaux proposés (le beat provisoire si la liste de l'Inspecteur est vide).</summary>
         public IReadOnlyList<SongDefinition> SongDefinitions
@@ -257,6 +259,7 @@ namespace Game.Unity.Bootstrap
             var flow = new MatchSetupFlow(Catalog, showVersusScreen, CurrentSetup);
             Menu = MenuView.Create(menuRoot.transform, menuRoot.transform, flow, content, visuals.uiFont, StartMatch);
             EnsureVolume();
+            EnsureGamepadStatus().SetMenusShown(true);
         }
 
         /// <summary>Ancien nom de <see cref="ShowMenu"/>.</summary>
@@ -388,6 +391,7 @@ namespace Game.Unity.Bootstrap
             Controller.ConfigureFinalCinematics(cast.PlayerFinalGoalCinematic, cast.CpuFinalGoalCinematic, musicSource,
                 CinematicPlayerFactory, cast.PlayerFinalGoalSoundTimes, cast.CpuFinalGoalSoundTimes);
             EnsureVolume();
+            EnsureGamepadStatus().SetMenusShown(false);
             // Aucun élément d'interface ne garde le focus en jeu : les flèches et Espace vont au gameplay.
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
@@ -408,6 +412,13 @@ namespace Game.Unity.Bootstrap
                 Volume.Reload();
             }
             Volume.transform.SetAsLastSibling();
+        }
+
+        GamepadStatusView EnsureGamepadStatus()
+        {
+            if (GamepadStatus == null) GamepadStatus = GamepadStatusView.Create(transform, visuals.uiFont);
+            GamepadStatus.transform.SetAsLastSibling();
+            return GamepadStatus;
         }
 
         AudioClip GetPlaceholderBeat(float bpm)

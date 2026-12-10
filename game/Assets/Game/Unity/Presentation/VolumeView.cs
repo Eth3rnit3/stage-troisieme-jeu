@@ -3,9 +3,6 @@ using Game.Application;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace Game.Unity.Presentation
 {
@@ -137,15 +134,8 @@ namespace Game.Unity.Presentation
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
-#if ENABLE_INPUT_SYSTEM
-        static bool MutePressed()
-        {
-            Keyboard keyboard = Keyboard.current;
-            return keyboard != null && keyboard.mKey.wasPressedThisFrame;
-        }
-#else
-        static bool MutePressed() => Input.GetKeyDown(KeyCode.M);
-#endif
+        /// <summary>Touche M ou bouton Create de la manette (GameControls).</summary>
+        static bool MutePressed() => GameControls.Pressed(GameAction.Mute);
 
         void Build(Transform ui)
         {

@@ -24,7 +24,11 @@ namespace Game.Unity.Presentation
         static readonly Color CpuColor = new Color(1f, 0.55f, 0.3f);
 
         readonly List<Lane> pressedLanes = new List<Lane>();
-        readonly KeyboardRoundInput keyboard = new KeyboardRoundInput();
+        /// <summary>
+        /// Délai (temps réel) avant que l'écran de fin accepte Rejouer / Menu au clavier ou à la manette : l'appui qui a
+        /// passé la cinématique, ou une Croix martelée pendant le but, ne relance pas le match par accident.
+        /// </summary>
+        public const float ResultInputDelaySeconds = 0.5f;
 
         PlayMatchUseCase match;
         PlayRoundUseCase round;
@@ -69,6 +73,7 @@ namespace Game.Unity.Presentation
         public int RoundsCompleted { get; private set; }
         /// <summary>Vrai quand le match est terminé et le bouton Rejouer affiché.</summary>
         public bool IsMatchComplete { get; private set; }
+        float resultShownAt;
         /// <summary>Vrai pendant le ralenti du but décisif.</summary>
         public bool InFinalSlowMotion => finalGoal != null && finalGoal.InSlowMotion;
         /// <summary>Phase de la séquence du but en cours (None hors séquence).</summary>
@@ -207,7 +212,8 @@ namespace Game.Unity.Presentation
             {
                 track.SetVisible(false);
                 hud.ShowQte((float)((round.Rules.QteEnd - now) / round.Rules.QteDuration));
-                bool qtePressed = playerTurn && (keyboard.QtePressed() || autoPlay == AutoPlayMode.PerfectPlayer);
+                // Espace ou Croix (GameControls) : le même cas d'usage PressQte, donc le même bonus, quel que soit le périphérique.
+                bool qtePressed = playerTurn && (GameControls.Pressed(GameAction.Qte) || autoPlay == AutoPlayMode.PerfectPlayer);
                 if (qtePressed && round.PressQte())
                 {
                     qteSucceededBy = Side.Player;
@@ -252,6 +258,19 @@ namespace Game.Unity.Presentation
             PlaceTurnBanner();
             finalGoal.Tick(unscaledDeltaTime);
             hud.Tick(unscaledDeltaTime);
+            // En dernier : Rejouer ou Menu reconstruisent la scène.
+            if (IsMatchComplete) ReadResultScreenInput();
+        }
+
+        /// <summary>
+        /// Écran de fin : Rejouer (Entrée / Croix) ou Menu (Échap / Rond), par le même chemin qu'un clic sur le bouton.
+        /// Rien n'est lu pendant <see cref="ResultInputDelaySeconds"/> après l'apparition de l'écran (ni à sa frame d'apparition).
+        /// </summary>
+        void ReadResultScreenInput()
+        {
+            if (!hud.ReplayVisible || Time.unscaledTime - resultShownAt < ResultInputDelaySeconds) return;
+            if (GameControls.Pressed(GameAction.Replay)) hud.ReplayButton.onClick.Invoke();
+            else if (GameControls.Pressed(GameAction.ToMenu)) hud.MenuButton.onClick.Invoke();
         }
 
         /// <summary>Rejouer, changement de scène ou sortie du mode Play : le temps et la caméra redeviennent normaux.</summary>
@@ -265,7 +284,8 @@ namespace Game.Unity.Presentation
         void CollectPresses(double now)
         {
             pressedLanes.Clear();
-            keyboard.CollectLanePresses(pressedLanes);
+            // Flèches ou croix directionnelle (GameControls) → lane → PlayRoundUseCase.Press : même jugement pour les deux.
+            GameControls.CollectLanePresses(pressedLanes);
             if (autoPlay != AutoPlayMode.PerfectPlayer) return;
 
             IReadOnlyList<Note> notes = round.Notes;
@@ -397,6 +417,7 @@ namespace Game.Unity.Presentation
             {
                 bool playerWinsMatch = match.Match.Winner == RoundOutcome.PlayerWins;
                 hud.ShowMatchResult(playerWinsMatch, scoreboard.PlayerGoals, scoreboard.CpuGoals);
+                resultShownAt = Time.unscaledTime;
                 IsMatchComplete = true;
                 yield break;
             }

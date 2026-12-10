@@ -7,6 +7,7 @@
         "Game.Unity",
         "UnityEngine.UI",
         "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

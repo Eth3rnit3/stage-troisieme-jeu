@@ -46,6 +46,8 @@ namespace Game.Unity.Presentation
         readonly Text banner;
         readonly GameObject qteGroup;
         readonly Text qteText;
+        readonly Text resultReplayHint;
+        readonly Text resultMenuHint;
         readonly RectTransform qteFill;
         readonly Image screenFlash;
         readonly Text bigGoal;
@@ -98,8 +100,9 @@ namespace Game.Unity.Presentation
             var qteRect = (RectTransform)qteGroup.transform;
             qteRect.anchorMin = qteRect.anchorMax = middle;
             qteRect.anchoredPosition = new Vector2(0f, 170f);
-            qteText = CreateText(qteGroup.transform, "Touche", middle, middle, Vector2.zero, new Vector2(900f, 130f), 100, PerfectColor, TextAnchor.MiddleCenter);
-            qteText.text = "ESPACE !";
+            qteText = CreateText(qteGroup.transform, "Touche", middle, middle, Vector2.zero, new Vector2(1200f, 130f), 88, PerfectColor, TextAnchor.MiddleCenter);
+            // Touche et bouton du QTE, lus dans la correspondance des commandes (GameControls) : « ESPACE / CROIX ! ».
+            qteText.text = GameControls.Label(GameAction.Qte).ToUpperInvariant() + " !";
             CreatePanel(qteGroup.transform, "JaugeFond", middle, middle, new Vector2(0f, -85f), new Vector2(520f, 26f), new Color(0f, 0f, 0f, 0.6f));
             qteFill = CreatePanel(qteGroup.transform, "Jauge", middle, new Vector2(0f, 0.5f), new Vector2(-255f, -85f), new Vector2(510f, 18f), PerfectColor);
             qteGroup.SetActive(false);
@@ -120,15 +123,22 @@ namespace Game.Unity.Presentation
             shade.offsetMin = shade.offsetMax = Vector2.zero;
             resultGroup = shade.gameObject;
             var card = CreatePanel(shade, "Resultat", middle, middle, Vector2.zero,
-                new Vector2(580f, 352f), new Color(.04f, .08f, .13f, .98f));
-            resultTitle = CreateText(card, "Verdict", middle, middle, new Vector2(0f, 104f),
+                new Vector2(640f, 412f), new Color(.04f, .08f, .13f, .98f));
+            resultTitle = CreateText(card, "Verdict", middle, middle, new Vector2(0f, 134f),
                 new Vector2(540f, 94f), 72, PlayerAccent, TextAnchor.MiddleCenter);
-            resultScore = CreateText(card, "ScoreFinal", middle, middle, new Vector2(0f, 8f),
+            resultScore = CreateText(card, "ScoreFinal", middle, middle, new Vector2(0f, 38f),
                 new Vector2(540f, 84f), 58, Color.white, TextAnchor.MiddleCenter);
 
             // Rejouer (même configuration, 0–0) et Menu (retour à l'écran titre), côte à côte.
-            ReplayButton = CreateResultButton(card, "BoutonRejouer", new Vector2(-140f, -100f), new Color(1f, 0.55f, 0.1f), "Rejouer");
-            MenuButton = CreateResultButton(card, "BoutonMenu", new Vector2(140f, -100f), new Color(.1f, .42f, .62f), "Menu");
+            ReplayButton = CreateResultButton(card, "BoutonRejouer", new Vector2(-140f, -70f), new Color(1f, 0.55f, 0.1f), "Rejouer");
+            MenuButton = CreateResultButton(card, "BoutonMenu", new Vector2(140f, -70f), new Color(.1f, .42f, .62f), "Menu");
+            // Commandes clavier et manette sous chaque bouton (« Entrée / Croix », « Échap / Rond »).
+            resultReplayHint = CreateText(card, "AideRejouer", middle, middle, new Vector2(-140f, -158f), new Vector2(300f, 40f), 24,
+                new Color(1f, 1f, 1f, .8f), TextAnchor.MiddleCenter);
+            resultReplayHint.text = GameControls.Label(GameAction.Replay);
+            resultMenuHint = CreateText(card, "AideMenu", middle, middle, new Vector2(140f, -158f), new Vector2(300f, 40f), 24,
+                new Color(1f, 1f, 1f, .8f), TextAnchor.MiddleCenter);
+            resultMenuHint.text = GameControls.Label(GameAction.ToMenu);
             resultGroup.SetActive(false);
 
             center.text = bonus.text = banner.text = string.Empty;
@@ -141,6 +151,10 @@ namespace Game.Unity.Presentation
         /// <summary>Bouton « Menu » de l'écran de fin : retour à l'écran titre.</summary>
         public Button MenuButton { get; }
         public bool ReplayVisible => resultGroup.activeSelf;
+        /// <summary>Texte de la consigne du QTE (« ESPACE / CROIX ! »).</summary>
+        public string QteLabel => qteText.text;
+        /// <summary>Commandes affichées sous Rejouer et Menu sur l'écran de fin.</summary>
+        public string ResultHints => $"{resultReplayHint.text} | {resultMenuHint.text}";
         public int DisplayedPlayerGoals { get; private set; }
         public int DisplayedCpuGoals { get; private set; }
         public string ScoreboardText => scoreboard.text;

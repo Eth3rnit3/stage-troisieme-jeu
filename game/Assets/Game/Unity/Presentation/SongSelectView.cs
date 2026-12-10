@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace Game.Unity.Presentation
 {
@@ -170,55 +167,17 @@ namespace Game.Unity.Presentation
         void Update()
         {
             if (chosen || !readsKeyboard) return;
-            for (int i = 0; i < buttons.Count && i < 9; i++)
+            int digit = GameControls.Digit();
+            if (digit >= 0 && digit < buttons.Count)
             {
-                if (!DigitPressed(i)) continue;
-                Choose(i);
+                Choose(digit);
                 return;
             }
-            if (KeyPressed(KeyName.Up) || KeyPressed(KeyName.Left)) Navigate(-1);
-            if (KeyPressed(KeyName.Down) || KeyPressed(KeyName.Right)) Navigate(1);
-            if (KeyPressed(KeyName.Enter)) ConfirmHighlighted();
+            // Flèches ou croix directionnelle, Entrée ou Croix : correspondance dans GameControls.
+            if (GameControls.Pressed(GameAction.Up) || GameControls.Pressed(GameAction.Left)) Navigate(-1);
+            if (GameControls.Pressed(GameAction.Down) || GameControls.Pressed(GameAction.Right)) Navigate(1);
+            if (GameControls.Pressed(GameAction.Confirm)) ConfirmHighlighted();
         }
-
-        enum KeyName { Up, Down, Left, Right, Enter }
-
-#if ENABLE_INPUT_SYSTEM
-        static bool DigitPressed(int index)
-        {
-            Keyboard keyboard = Keyboard.current;
-            return keyboard != null && (keyboard[Key.Digit1 + index].wasPressedThisFrame || keyboard[Key.Numpad1 + index].wasPressedThisFrame);
-        }
-
-        static bool KeyPressed(KeyName key)
-        {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null) return false;
-            switch (key)
-            {
-                case KeyName.Up: return keyboard.upArrowKey.wasPressedThisFrame;
-                case KeyName.Down: return keyboard.downArrowKey.wasPressedThisFrame;
-                case KeyName.Left: return keyboard.leftArrowKey.wasPressedThisFrame;
-                case KeyName.Right: return keyboard.rightArrowKey.wasPressedThisFrame;
-                default: return keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame;
-            }
-        }
-#else
-        static bool DigitPressed(int index) =>
-            Input.GetKeyDown(KeyCode.Alpha1 + index) || Input.GetKeyDown(KeyCode.Keypad1 + index);
-
-        static bool KeyPressed(KeyName key)
-        {
-            switch (key)
-            {
-                case KeyName.Up: return Input.GetKeyDown(KeyCode.UpArrow);
-                case KeyName.Down: return Input.GetKeyDown(KeyCode.DownArrow);
-                case KeyName.Left: return Input.GetKeyDown(KeyCode.LeftArrow);
-                case KeyName.Right: return Input.GetKeyDown(KeyCode.RightArrow);
-                default: return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-            }
-        }
-#endif
 
         static RectTransform CreatePanel(Transform parent, string name, Vector2 position, Vector2 size, Color color)
         {
