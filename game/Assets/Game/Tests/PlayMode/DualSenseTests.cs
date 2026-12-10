@@ -201,6 +201,8 @@ namespace Game.Tests.PlayMode
             yield return pad.Press(GamepadButton.DpadDown);
             Assert.AreEqual(1, bootstrap.SongMenu.Highlighted, "Choix du morceau à la croix directionnelle.");
             yield return pad.Press(GamepadButton.Cross);
+            Assert.AreEqual(SetupStep.Difficulty, menu.Step);
+            yield return pad.Press(GamepadButton.Cross);
             Assert.AreEqual(SetupStep.Versus, menu.Step);
             yield return pad.Press(GamepadButton.Cross);
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Domain;
 
 namespace Game.Application
 {
@@ -36,13 +37,14 @@ namespace Game.Application
         /// Configuration d'un match à partir des index du catalogue (ceux des menus).
         /// Lève une exception claire si un index sort de sa liste.
         /// </summary>
-        public MatchSetup CreateSetup(int playerCharacter, int playerOutfit, int cpuCharacter, int cpuOutfit, int map, int song)
+        public MatchSetup CreateSetup(int playerCharacter, int playerOutfit, int cpuCharacter, int cpuOutfit, int map, int song,
+            Difficulty difficulty = Difficulty.Normal)
         {
             FighterChoice player = Fighter(playerCharacter, playerOutfit, "joueur");
             FighterChoice cpu = Fighter(cpuCharacter, cpuOutfit, "ordi");
             Check(map, maps.Length, nameof(map), "map");
             Check(song, songs.Length, nameof(song), "morceau");
-            return new MatchSetup(player, cpu, map, maps[map], song, songs[song]);
+            return new MatchSetup(player, cpu, map, maps[map], song, songs[song], difficulty);
         }
 
         /// <summary>Configuration par identifiants de personnages, avec leur première tenue (pratique pour les tests).</summary>

@@ -12,7 +12,6 @@ namespace Game.Unity.Presentation
         public const float ZoomSize = 4.4f;
         const float TransitionSeconds = 0.5f;
         const float CenterY = 0.2f;
-        const float TrackHalfWidth = 1.8f;
         const float TrackMargin = 0.25f;
         const float Sharpness = 7f;
 
@@ -30,6 +29,9 @@ namespace Game.Unity.Presentation
 
         /// <summary>Vrai quand le cadrage normal est rendu (plus aucune prise de contrôle).</summary>
         public bool Released => !controlling;
+
+        /// <summary>Demi-largeur de la piste (plus large en mode Difficile), pour la garder entièrement dans le cadre.</summary>
+        public float TrackHalfWidth { get; set; } = 1.8f;
 
         /// <summary>Abscisse où placer la piste de notes.</summary>
         public float TrackX => trackX;

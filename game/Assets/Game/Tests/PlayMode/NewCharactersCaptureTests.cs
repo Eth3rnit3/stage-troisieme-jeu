@@ -53,6 +53,7 @@ namespace Game.Tests.PlayMode
                 yield return Next(menu, SetupStep.Song);
                 menu.Confirm();
                 menu.Confirm();
+                menu.Confirm();
                 yield return null;
 
                 RoundController controller = bootstrap.Controller;

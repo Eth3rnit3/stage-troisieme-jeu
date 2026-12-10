@@ -66,8 +66,11 @@ namespace Game.Tests.PlayMode
             bootstrap.SongMenu.Navigate(1);
             bootstrap.SongMenu.ConfirmHighlighted();
             yield return null;
-            Assert.AreEqual(SetupStep.Versus, bootstrap.Menu.Step, "Écran « VS » après le choix du morceau.");
+            Assert.AreEqual(SetupStep.Difficulty, bootstrap.Menu.Step, "Choix de la difficulté après le morceau.");
             Assert.IsNull(bootstrap.SongMenu, "La carte des morceaux disparaît une fois le morceau choisi.");
+            bootstrap.Menu.Confirm();
+            yield return null;
+            Assert.AreEqual(SetupStep.Versus, bootstrap.Menu.Step, "Écran « VS » après la difficulté.");
             bootstrap.Menu.Confirm();
             yield return null;
 
@@ -86,7 +89,9 @@ namespace Game.Tests.PlayMode
             yield return GoToSongStep(bootstrap);
             bootstrap.SongMenu.ButtonAt(1).onClick.Invoke();
             yield return null;
-            bootstrap.Menu.Confirm();
+            bootstrap.Menu.Confirm(); // difficulté : Normal
+            yield return null;
+            bootstrap.Menu.Confirm(); // écran « VS »
             yield return null;
             RoundController previous = bootstrap.Controller;
             AssertFastSongMatchAtZeroZero(bootstrap);

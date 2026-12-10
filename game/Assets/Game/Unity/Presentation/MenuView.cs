@@ -356,6 +356,7 @@ namespace Game.Unity.Presentation
                 case SetupStep.CpuOutfit: BuildOutfitSelect(false); break;
                 case SetupStep.Map: BuildMapSelect(); break;
                 case SetupStep.Song: BuildSongSelect(); break;
+                case SetupStep.Difficulty: BuildDifficultySelect(); break;
                 case SetupStep.Versus: BuildVersus(); break;
             }
             refresh?.Invoke();
@@ -553,6 +554,73 @@ namespace Game.Unity.Presentation
                 if (finished || flow.Step != SetupStep.Song || !flow.SetCursor(index)) return;
                 Advance();
             });
+        }
+
+        /// <summary>
+        /// Choix Normal / Difficile, après le morceau : chaque carte montre ses symboles (dessinés, comme sur la piste)
+        /// et les commandes clavier / manette des actions, lues dans GameControls.
+        /// </summary>
+        void BuildDifficultySelect()
+        {
+            header.text = "DIFFICULTÉ";
+            hint.text = "Flèches / croix directionnelle : choisir   ·   " +
+                GameControls.Hint((GameAction.Confirm, "valider"), (GameAction.Back, "retour"));
+            var size = new Vector2(700f, 470f);
+            BuildFrameHighlight(Gold);
+
+            RectTransform normal = AddOptionCard((int)Game.Domain.Difficulty.Normal, new Vector2(-380f, -10f), size, CardColor);
+            CreateText(normal, "Nom", new Vector2(0f, 165f), new Vector2(680f, 80f), 62, Color.white).text = "NORMAL";
+            CreateText(normal, "Actions", new Vector2(0f, 105f), new Vector2(680f, 44f), 32, HintColor).text = "4 actions";
+            AddSymbolRow(normal, Game.Domain.Difficulty.Normal, 10f);
+            CreateText(normal, "Commandes", new Vector2(0f, -110f), new Vector2(680f, 90f), 30, Color.white).text =
+                "Flèches / croix directionnelle";
+
+            RectTransform hard = AddOptionCard((int)Game.Domain.Difficulty.Hard, new Vector2(380f, -10f), size, CardColor);
+            CreateText(hard, "Nom", new Vector2(0f, 165f), new Vector2(680f, 80f), 62, Gold).text = "DIFFICILE";
+            CreateText(hard, "Actions", new Vector2(0f, 105f), new Vector2(680f, 44f), 32, HintColor).text = "6 actions";
+            AddSymbolRow(hard, Game.Domain.Difficulty.Hard, 10f);
+            CreateText(hard, "Commandes", new Vector2(0f, -120f), new Vector2(680f, 110f), 30, Color.white).text =
+                "Flèches / croix directionnelle\n" +
+                $"+ {GameControls.Label(GameAction.Pass)} (passe)   ·   {GameControls.Label(GameAction.Dribble)} (dribble)";
+
+            string song = flow.SongIndex >= 0 && flow.SongIndex < content.SongLabels.Count ? content.SongLabels[flow.SongIndex] : null;
+            CreateText(screen, "MemeMorceau", new Vector2(0f, -310f), new Vector2(1400f, 50f), 30, HintColor).text =
+                (song != null ? $"Morceau : {song}   ·   " : string.Empty) + "même tempo dans les deux modes";
+
+            columns = MatchSetupFlow.DifficultyCount;
+            refresh = () => PlaceFrame(flow.Cursor);
+        }
+
+        /// <summary>Symboles des actions d'une difficulté, dans l'ordre des colonnes de la piste.</summary>
+        void AddSymbolRow(RectTransform card, Game.Domain.Difficulty difficulty, float y)
+        {
+            IReadOnlyList<Game.Domain.Lane> lanes = Game.Domain.LaneSet.For(difficulty);
+            const float step = 96f;
+            for (int i = 0; i < lanes.Count; i++)
+            {
+                Game.Domain.Lane lane = lanes[i];
+                var position = new Vector2((i - (lanes.Count - 1) * 0.5f) * step, y);
+                RectTransform ring = CreatePanel(card, "Cible_" + lane, position, new Vector2(84f, 84f), new Color(1f, 1f, 1f, .85f));
+                ring.GetComponent<Image>().sprite = ShapeFactory.Ring;
+                Color color = lane == Game.Domain.Lane.Pass ? NoteTrackView.PassColor
+                    : lane == Game.Domain.Lane.Dribble ? NoteTrackView.DribbleColor : PlayerAccent;
+                Sprite sprite = lane == Game.Domain.Lane.Pass ? ShapeFactory.Cross
+                    : lane == Game.Domain.Lane.Dribble ? ShapeFactory.Donut : ShapeFactory.Arrow;
+                RectTransform symbol = CreatePanel(card, "Symbole_" + lane, position, new Vector2(60f, 60f), color);
+                symbol.GetComponent<Image>().sprite = sprite;
+                symbol.localRotation = Quaternion.Euler(0f, 0f, ArrowRotation(lane));
+            }
+        }
+
+        static float ArrowRotation(Game.Domain.Lane lane)
+        {
+            switch (lane)
+            {
+                case Game.Domain.Lane.Left: return 90f;
+                case Game.Domain.Lane.Down: return 180f;
+                case Game.Domain.Lane.Right: return -90f;
+                default: return 0f;
+            }
         }
 
         void BuildVersus()

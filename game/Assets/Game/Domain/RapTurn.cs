@@ -58,8 +58,9 @@ namespace Game.Domain
         }
 
         /// <summary>
-        /// Appui sur une flèche. La note la plus proche de cette flèche dans la fenêtre OK est jugée.
-        /// Une mauvaise flèche consomme la note attendue comme ratée ; un appui sans note proche est un Raté sans effet.
+        /// Appui sur une action (flèche, Passe ou Dribble). La note la plus proche de cette action dans la fenêtre OK est jugée.
+        /// Une mauvaise action consomme la note attendue comme ratée ; un appui sans note proche est un Raté sans effet.
+        /// Les six actions suivent exactement la même règle : rien ici ne dépend de la difficulté.
         /// Renvoie null hors de la phase de rythme.
         /// </summary>
         public PressResult? Press(Lane lane, double time)

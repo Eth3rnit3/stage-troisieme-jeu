@@ -16,6 +16,10 @@ namespace Game.Unity.Presentation
         Down,
         Up,
         Right,
+        /// <summary>Action Passe (Lane.Pass), mode Difficile, seulement pendant la phase de rythme.</summary>
+        Pass,
+        /// <summary>Action Dribble (Lane.Dribble), mode Difficile, seulement pendant la phase de rythme.</summary>
+        Dribble,
         /// <summary>QTE pendant un tour (seulement pendant la phase QTE).</summary>
         Qte,
         /// <summary>Valider dans les menus, le choix du morceau et l'écran « VS ».</summary>
@@ -50,6 +54,12 @@ namespace Game.Unity.Presentation
         //  Le stick gauche n'est volontairement pas utilisé (pas de double appui avec la croix directionnelle).
         //  Validé avec Kenzo le 10/12 : croix directionnelle = 4 flèches, Croix = QTE/valider/Rejouer,
         //  Rond = retour/Menu, Options = passer la cinématique, Create = couper le son.
+        //  Mode Difficile (choisi par Kenzo le 10/12) : Passe = Croix et A, Dribble = Rond et E.
+        //  Key.* désigne une POSITION physique, nommée d'après le clavier QWERTY : la touche marquée A sur un clavier
+        //  AZERTY est Key.Q ; E est au même endroit sur les deux claviers. Le libellé affiché, lui, vient du nom réel
+        //  de la touche dans la disposition active (voir KeyLabel).
+        //  Croix sert aussi au QTE : RoundController ne lit Passe que pendant la phase de rythme et le QTE que pendant
+        //  la phase QTE (deux phases distinctes de RapTurn), donc un même appui ne fait jamais les deux.
         // ==================================================================================================
         static readonly Binding[] Bindings =
         {
@@ -57,6 +67,8 @@ namespace Game.Unity.Presentation
             new Binding(GameAction.Down,    Keys(Key.DownArrow),                  Pad(GamepadButton.DpadDown)),
             new Binding(GameAction.Up,      Keys(Key.UpArrow),                    Pad(GamepadButton.DpadUp)),
             new Binding(GameAction.Right,   Keys(Key.RightArrow),                 Pad(GamepadButton.DpadRight)),
+            new Binding(GameAction.Pass,    Keys(Key.Q),                          Pad(GamepadButton.Cross)),
+            new Binding(GameAction.Dribble, Keys(Key.E),                          Pad(GamepadButton.Circle)),
             new Binding(GameAction.Qte,     Keys(Key.Space),                      Pad(GamepadButton.Cross)),
             new Binding(GameAction.Confirm, Keys(Key.Enter, Key.NumpadEnter),     Pad(GamepadButton.Cross)),
             new Binding(GameAction.Back,    Keys(Key.Escape, Key.Backspace),      Pad(GamepadButton.Circle)),
@@ -116,8 +128,19 @@ namespace Game.Unity.Presentation
         /// <summary>Bouton de la manette pour une action (tests et documentation).</summary>
         public static GamepadButton PadButton(GameAction action) => Find(action).Buttons[0];
 
+        /// <summary>Libellé du clavier seul (« A »), vide si l'action n'a pas de touche.</summary>
+        public static string KeyboardLabel(GameAction action)
+        {
+            Binding binding = Find(action);
+            return binding.Keys.Length > 0 ? KeyLabel(binding.Keys[0]) : string.Empty;
+        }
+
+        /// <summary>Touche principale d'une action (tests et documentation).</summary>
+        public static Key KeyOf(GameAction action) => Find(action).Keys[0];
+
         static string KeyLabel(Key key)
         {
+            if (key >= Key.A && key <= Key.Z) return LetterLabel(key);
             switch (key)
             {
                 case Key.Space: return "Espace";
@@ -128,6 +151,37 @@ namespace Game.Unity.Presentation
                 case Key.RightArrow: return "→";
                 case Key.UpArrow: return "↑";
                 case Key.DownArrow: return "↓";
+                default: return key.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Lettre imprimée sur la touche dans la disposition active (Key.Q → « A » sur AZERTY), lue dans le nom que
+        /// l'Input System donne à la touche (Windows, éditeur). Dans le build Web, le navigateur ne donne pas la disposition :
+        /// le nom vaut toujours la lettre QWERTY (« Q », constaté le 10/12), on affiche donc la lettre du clavier AZERTY,
+        /// celui du projet. Sans clavier ou sans nom exploitable, même chose.
+        /// </summary>
+        static string LetterLabel(Key key)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return AzertyLetter(key);
+#else
+            Keyboard keyboard = Keyboard.current;
+            string name = keyboard != null ? keyboard[key].displayName : null;
+            if (!string.IsNullOrEmpty(name) && name.Length == 1 && char.IsLetter(name[0])) return name.ToUpperInvariant();
+            return AzertyLetter(key);
+#endif
+        }
+
+        static string AzertyLetter(Key key)
+        {
+            switch (key)
+            {
+                case Key.Q: return "A";
+                case Key.A: return "Q";
+                case Key.W: return "Z";
+                case Key.Z: return "W";
+                case Key.M: return ",";
                 default: return key.ToString();
             }
         }
@@ -188,6 +242,8 @@ namespace Game.Unity.Presentation
                 case GameAction.Down: return Input.GetKeyDown(KeyCode.DownArrow);
                 case GameAction.Up: return Input.GetKeyDown(KeyCode.UpArrow);
                 case GameAction.Right: return Input.GetKeyDown(KeyCode.RightArrow);
+                case GameAction.Pass: return Input.GetKeyDown(KeyCode.Q);
+                case GameAction.Dribble: return Input.GetKeyDown(KeyCode.E);
                 case GameAction.Qte: return Input.GetKeyDown(KeyCode.Space);
                 case GameAction.Confirm:
                 case GameAction.Replay: return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
@@ -216,20 +272,39 @@ namespace Game.Unity.Presentation
                 case GameAction.Confirm: case GameAction.Replay: return "Entrée";
                 case GameAction.Back: case GameAction.ToMenu: return "Échap";
                 case GameAction.Mute: return "M";
+                case GameAction.Pass: return "A";
+                case GameAction.Dribble: return "E";
                 default: return action.ToString();
             }
         }
 
         public static string PadLabel(GameAction action) => string.Empty;
+        public static string KeyboardLabel(GameAction action) => Label(action);
 #endif
 
-        /// <summary>Lanes pressées à cette frame (croix directionnelle ou flèches), dans l'ordre gauche, bas, haut, droite.</summary>
-        public static void CollectLanePresses(List<Lane> into)
+        /// <summary>Action de jeu qui déclenche l'action logique <paramref name="lane"/> du cœur.</summary>
+        public static GameAction ActionOf(Lane lane)
         {
-            if (Pressed(GameAction.Left)) into.Add(Lane.Left);
-            if (Pressed(GameAction.Down)) into.Add(Lane.Down);
-            if (Pressed(GameAction.Up)) into.Add(Lane.Up);
-            if (Pressed(GameAction.Right)) into.Add(Lane.Right);
+            switch (lane)
+            {
+                case Lane.Left: return GameAction.Left;
+                case Lane.Down: return GameAction.Down;
+                case Lane.Up: return GameAction.Up;
+                case Lane.Right: return GameAction.Right;
+                case Lane.Pass: return GameAction.Pass;
+                case Lane.Dribble: return GameAction.Dribble;
+                default: throw new System.ArgumentOutOfRangeException(nameof(lane));
+            }
+        }
+
+        /// <summary>
+        /// Actions pressées à cette frame parmi celles de la difficulté (dans l'ordre des colonnes). En Normal, Passe et
+        /// Dribble ne sont pas lues : Croix et Rond ne font rien pendant le rythme, comme avant le mode Difficile.
+        /// </summary>
+        public static void CollectLanePresses(List<Lane> into, Difficulty difficulty = Difficulty.Normal)
+        {
+            foreach (Lane lane in LaneSet.For(difficulty))
+                if (Pressed(ActionOf(lane))) into.Add(lane);
         }
 
         /// <summary>Ligne d'aide « Entrée / Croix : valider   ·   Échap / Rond : retour ».</summary>

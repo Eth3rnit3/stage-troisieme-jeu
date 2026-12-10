@@ -14,8 +14,11 @@ namespace Game.Application
         readonly Random random;
 
         /// <param name="random">Tirage du jeu de l'ordinateur ; passer une graine fixe pour un match reproductible.</param>
-        public PlayMatchUseCase(RoundSettings settings, IMusicClock clock, Random random = null)
+        /// <param name="difficulty">Choisit les motifs (4 ou 6 actions) ; le tempo et le morceau restent ceux de <paramref name="settings"/>.</param>
+        public PlayMatchUseCase(RoundSettings settings, IMusicClock clock, Random random = null, Difficulty difficulty = Difficulty.Normal)
         {
+            LaneSet.For(difficulty); // Valide la valeur.
+            Difficulty = difficulty;
             this.random = random ?? new Random();
             this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
             this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -23,6 +26,7 @@ namespace Game.Application
         }
 
         public Match Match { get; }
+        public Difficulty Difficulty { get; }
         /// <summary>Round en cours (ou dernier round joué), null avant le premier.</summary>
         public PlayRoundUseCase CurrentRound { get; private set; }
 
@@ -35,7 +39,7 @@ namespace Game.Application
             if (Match.IsOver) throw new InvalidOperationException("Le match est terminé.");
             if (!CanStartNextRound) throw new InvalidOperationException("Le round en cours n'est pas terminé.");
 
-            RoundRules rules = RoundRulesFactory.Create(settings, BeatPattern.ForRound(Match.RoundsPlayed));
+            RoundRules rules = RoundRulesFactory.Create(settings, BeatPattern.ForRound(Match.RoundsPlayed, Difficulty));
             CpuPlan cpuPlan = CpuRapper.Plan(rules, settings.CpuSkill, random);
             CurrentRound = new PlayRoundUseCase(rules, clock, Match, cpuPlan, settings.PauseBetweenTurnsSeconds, delaySeconds);
             clock.Start(delaySeconds);

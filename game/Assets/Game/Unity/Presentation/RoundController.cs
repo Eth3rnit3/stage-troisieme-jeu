@@ -98,7 +98,10 @@ namespace Game.Unity.Presentation
             // Time.fixedDeltaTime est lu ici, quand le temps est encore normal (la séquence précédente l'a remis).
             finalGoal = new FinalGoalDirector(trackParent, hud, Time.fixedDeltaTime);
             worldCamera = Camera.main;
-            turnCamera = new TurnCamera(worldCamera != null ? worldCamera.GetComponent<CameraFitter>() : null);
+            turnCamera = new TurnCamera(worldCamera != null ? worldCamera.GetComponent<CameraFitter>() : null)
+            {
+                TrackHalfWidth = NoteTrackView.HalfWidth(match.Difficulty),
+            };
             hud.SetScoreboard(match.Match.Scoreboard.PlayerGoals, match.Match.Scoreboard.CpuGoals, false);
             BeginRound();
         }
@@ -140,7 +143,7 @@ namespace Game.Unity.Presentation
             shownSide = side;
             track?.Destroy();
             track = new NoteTrackView(trackParent, round.Notes,
-                side == Side.Player ? NoteTrackView.PlayerNoteColor : NoteTrackView.CpuNoteColor);
+                side == Side.Player ? NoteTrackView.PlayerNoteColor : NoteTrackView.CpuNoteColor, match.Difficulty, hud.Font);
             autoPlayNextNote = 0;
             lastCountdown = int.MaxValue;
             playerPunch = cpuPunch = 0f;
@@ -213,6 +216,7 @@ namespace Game.Unity.Presentation
                 track.SetVisible(false);
                 hud.ShowQte((float)((round.Rules.QteEnd - now) / round.Rules.QteDuration));
                 // Espace ou Croix (GameControls) : le même cas d'usage PressQte, donc le même bonus, quel que soit le périphérique.
+                // Lu seulement pendant la phase QTE : en Difficile, la même Croix sert de Passe pendant la phase de rythme.
                 bool qtePressed = playerTurn && (GameControls.Pressed(GameAction.Qte) || autoPlay == AutoPlayMode.PerfectPlayer);
                 if (qtePressed && round.PressQte())
                 {
@@ -284,8 +288,10 @@ namespace Game.Unity.Presentation
         void CollectPresses(double now)
         {
             pressedLanes.Clear();
-            // Flèches ou croix directionnelle (GameControls) → lane → PlayRoundUseCase.Press : même jugement pour les deux.
-            GameControls.CollectLanePresses(pressedLanes);
+            // Flèches ou croix directionnelle, et en Difficile A/E ou Croix/Rond (GameControls) → action logique (Lane)
+            // → PlayRoundUseCase.Press : même jugement pour tous les périphériques et les six actions.
+            // Appelé seulement pendant la phase de rythme : Croix y est Passe, pendant la phase QTE elle est le QTE.
+            GameControls.CollectLanePresses(pressedLanes, match.Difficulty);
             if (autoPlay != AutoPlayMode.PerfectPlayer) return;
 
             IReadOnlyList<Note> notes = round.Notes;

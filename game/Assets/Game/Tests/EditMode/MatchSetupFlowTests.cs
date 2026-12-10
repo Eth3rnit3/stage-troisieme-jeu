@@ -9,7 +9,7 @@ namespace Game.Tests.EditMode
         static readonly SetupStep[] Path =
         {
             SetupStep.Title, SetupStep.Mode, SetupStep.PlayerCharacter, SetupStep.PlayerOutfit,
-            SetupStep.CpuCharacter, SetupStep.CpuOutfit, SetupStep.Map, SetupStep.Song, SetupStep.Versus,
+            SetupStep.CpuCharacter, SetupStep.CpuOutfit, SetupStep.Map, SetupStep.Song, SetupStep.Difficulty, SetupStep.Versus,
         };
 
         [Test]
@@ -67,6 +67,7 @@ namespace Game.Tests.EditMode
             flow.Confirm(); // map
             flow.MoveCursor(1); // Dernier Round
             flow.Confirm();
+            flow.Confirm(); // difficulté
             flow.Confirm(); // VS
 
             MatchSetup setup = flow.Result;
@@ -116,6 +117,8 @@ namespace Game.Tests.EditMode
             var flow = new MatchSetupFlow(MatchSetupTests.Catalog(), showVersus: false);
             for (int i = 0; i < 7; i++) flow.Confirm();
             Assert.AreEqual(SetupStep.Song, flow.Step);
+            flow.Confirm();
+            Assert.AreEqual(SetupStep.Difficulty, flow.Step);
             flow.Confirm();
             Assert.AreEqual(SetupStep.Ready, flow.Step);
             Assert.IsNotNull(flow.Result);

@@ -58,6 +58,10 @@ namespace Game.Tests.PlayMode
                 rig.Capture("27_morceau.png");
 
                 menu.Confirm();
+                Assert.AreEqual(SetupStep.Difficulty, menu.Step);
+                yield return new WaitForSecondsRealtime(0.3f);
+                rig.Capture("27b_difficulte.png");
+                menu.Confirm();
                 Assert.AreEqual(SetupStep.Versus, menu.Step);
                 yield return new WaitForSecondsRealtime(0.45f);
                 rig.Capture("28_vs.png");

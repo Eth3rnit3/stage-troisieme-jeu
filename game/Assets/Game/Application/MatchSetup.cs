@@ -1,4 +1,5 @@
 using System;
+using Game.Domain;
 
 namespace Game.Application
 {
@@ -25,14 +26,17 @@ namespace Game.Application
 
     /// <summary>
     /// Configuration complète d'un match, choisie dans les menus (ou par défaut en mode automatique) :
-    /// personnage et tenue du joueur (à gauche), personnage et tenue de l'ordinateur (à droite), map et morceau.
+    /// personnage et tenue du joueur (à gauche), personnage et tenue de l'ordinateur (à droite), map, morceau et difficulté.
     /// Le même personnage peut être choisi des deux côtés (match miroir). Valeur immuable : Rejouer la réutilise telle quelle.
     /// Créée et validée par <see cref="GameCatalog.CreateSetup"/>.
     /// </summary>
     public sealed class MatchSetup
     {
-        internal MatchSetup(FighterChoice player, FighterChoice cpu, int mapIndex, MapDefinition map, int songIndex, SongDefinition song)
+        internal MatchSetup(FighterChoice player, FighterChoice cpu, int mapIndex, MapDefinition map, int songIndex, SongDefinition song,
+            Difficulty difficulty = Difficulty.Normal)
         {
+            LaneSet.For(difficulty); // Valide la valeur.
+            Difficulty = difficulty;
             Player = player ?? throw new ArgumentNullException(nameof(player));
             Cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
             MapIndex = mapIndex;
@@ -49,6 +53,12 @@ namespace Game.Application
         public MapDefinition Map { get; }
         public int SongIndex { get; }
         public SongDefinition Song { get; }
+        /// <summary>Normal (4 actions) ou Difficile (6 actions) ; conservée par Rejouer comme le reste.</summary>
+        public Difficulty Difficulty { get; }
+
+        /// <summary>Même configuration avec une autre difficulté.</summary>
+        public MatchSetup WithDifficulty(Difficulty difficulty) =>
+            new MatchSetup(Player, Cpu, MapIndex, Map, SongIndex, Song, difficulty);
 
         /// <summary>Même personnage des deux côtés.</summary>
         public bool IsMirrorMatch => Player.Character.Id == Cpu.Character.Id;
@@ -56,8 +66,9 @@ namespace Game.Application
         /// <summary>Mêmes personnages, tenues, map et morceau.</summary>
         public bool SameChoicesAs(MatchSetup other) =>
             other != null && Player.SameAs(other.Player) && Cpu.SameAs(other.Cpu)
-            && Map.Id == other.Map.Id && SongIndex == other.SongIndex && Song.DisplayName == other.Song.DisplayName;
+            && Map.Id == other.Map.Id && SongIndex == other.SongIndex && Song.DisplayName == other.Song.DisplayName
+            && Difficulty == other.Difficulty;
 
-        public override string ToString() => $"{Player} vs {Cpu}, {Map.DisplayName}, {Song.Label}";
+        public override string ToString() => $"{Player} vs {Cpu}, {Map.DisplayName}, {Song.Label}, {Difficulty}";
     }
 }

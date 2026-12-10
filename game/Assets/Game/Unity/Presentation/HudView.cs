@@ -28,6 +28,8 @@ namespace Game.Unity.Presentation
         public const float BannerMaxScale = 1.3f;
 
         readonly Font font;
+        /// <summary>Police de l'interface (reprise par les libellés de la piste de notes).</summary>
+        public Font Font => font;
         readonly Canvas canvas;
         readonly RectTransform board;
         bool turnBannerOnLeft;

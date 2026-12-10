@@ -14,6 +14,9 @@ namespace Game.Unity.Presentation
         static Sprite glow;
         static Sprite trail;
         static Sprite roundedRect;
+        static Sprite cross;
+        static Sprite thinCross;
+        static Sprite donut;
 
         public static Sprite Arrow => arrow != null ? arrow : (arrow = Build("Flèche", 64, (x, y, n) =>
         {
@@ -60,6 +63,27 @@ namespace Game.Unity.Presentation
                     SegmentDistance(p, new Vector2(0.5f, 0.88f), new Vector2(0.78f, 0.6f))));
             return (0.045f - d) * n + 0.5f;
         }));
+
+        /// <summary>Croix pleine (note Passe, bouton Croix) : deux barres en diagonale, bouts arrondis.</summary>
+        public static Sprite Cross => cross != null ? cross : (cross = Build("Croix", 128, (x, y, n) => CrossAlpha(x, y, n, 0.11f)));
+
+        /// <summary>Croix au trait fin (cible de la colonne Passe), même épaisseur que <see cref="ThinArrow"/>.</summary>
+        public static Sprite ThinCross => thinCross != null ? thinCross : (thinCross = Build("CroixFine", 128, (x, y, n) => CrossAlpha(x, y, n, 0.045f)));
+
+        /// <summary>Anneau épais (note Dribble, bouton Rond).</summary>
+        public static Sprite Donut => donut != null ? donut : (donut = Build("Anneau épais", 128, (x, y, n) =>
+        {
+            float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n * 0.5f, n * 0.5f)) / n;
+            return (0.085f - Mathf.Abs(distance - 0.33f)) * n + 0.5f;
+        }));
+
+        static float CrossAlpha(int x, int y, int n, float halfThickness)
+        {
+            var p = new Vector2((x + 0.5f) / n, (y + 0.5f) / n);
+            float d = Mathf.Min(SegmentDistance(p, new Vector2(0.2f, 0.2f), new Vector2(0.8f, 0.8f)),
+                SegmentDistance(p, new Vector2(0.2f, 0.8f), new Vector2(0.8f, 0.2f)));
+            return (halfThickness - d) * n + 0.5f;
+        }
 
         /// <summary>Halo lumineux : disque très doux.</summary>
         public static Sprite Glow => glow != null ? glow : (glow = Build("Halo", 64, (x, y, n) =>

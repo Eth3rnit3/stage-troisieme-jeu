@@ -81,6 +81,10 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(1, bootstrap.SongMenu.Highlighted);
             yield return keys.Press(Key.Enter);
 
+            Assert.AreEqual(SetupStep.Difficulty, menu.Step);
+            Assert.AreEqual(2, menu.OptionCount, "Normal et Difficile.");
+            yield return keys.Press(Key.Enter);
+
             Assert.AreEqual(SetupStep.Versus, menu.Step);
             yield return keys.Press(Key.Enter);
 
@@ -121,7 +125,7 @@ namespace Game.Tests.PlayMode
             SetupStep[] path =
             {
                 SetupStep.Title, SetupStep.Mode, SetupStep.PlayerCharacter, SetupStep.PlayerOutfit, SetupStep.CpuCharacter,
-                SetupStep.CpuOutfit, SetupStep.Map, SetupStep.Song, SetupStep.Versus,
+                SetupStep.CpuOutfit, SetupStep.Map, SetupStep.Song, SetupStep.Difficulty, SetupStep.Versus,
             };
             for (int i = 1; i < path.Length; i++)
             {
@@ -139,7 +143,7 @@ namespace Game.Tests.PlayMode
             // Bouton Retour à la souris.
             Click(menu.BackButton);
             yield return null;
-            Assert.AreEqual(SetupStep.Song, menu.Step);
+            Assert.AreEqual(SetupStep.Difficulty, menu.Step);
             Assert.IsNull(EventSystem.current.currentSelectedGameObject, "Le bouton Retour ne garde pas le focus.");
         }
 
@@ -173,6 +177,9 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(SetupStep.Song, menu.Step);
             Assert.IsNull(EventSystem.current.currentSelectedGameObject, "Aucun focus après les clics.");
             Click(bootstrap.SongMenu.ButtonAt(0));
+            yield return null;
+            Assert.AreEqual(SetupStep.Difficulty, menu.Step);
+            Click(menu.OptionAt(0));
             yield return null;
 
             Assert.AreEqual(SetupStep.Versus, menu.Step);

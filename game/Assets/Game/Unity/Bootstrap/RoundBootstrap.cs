@@ -381,7 +381,7 @@ namespace Game.Unity.Bootstrap
             var stage = StageView.Build(runtimeRoot.transform, visuals, cast);
             var hud = new HudView(runtimeRoot.transform, visuals.uiFont);
             var random = cpuSeed != 0 ? new System.Random(cpuSeed) : new System.Random();
-            var matchUseCase = new PlayMatchUseCase(settings, clock, random);
+            var matchUseCase = new PlayMatchUseCase(settings, clock, random, setup.Difficulty);
 
             Controller = runtimeRoot.AddComponent<RoundController>();
             hud.ReplayButton.onClick.AddListener(Restart);

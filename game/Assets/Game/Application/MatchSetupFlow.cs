@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Domain;
 
 namespace Game.Application
 {
@@ -14,6 +15,8 @@ namespace Game.Application
         CpuOutfit,
         Map,
         Song,
+        /// <summary>Normal (4 actions) ou Difficile (6 actions), choisi après le morceau.</summary>
+        Difficulty,
         Versus,
         Ready,
     }
@@ -27,7 +30,7 @@ namespace Game.Application
 
     /// <summary>
     /// Parcours des menus avant le match, sans Unity : titre, mode, personnage et tenue du joueur, personnage et tenue
-    /// de l'ordinateur, map, morceau, écran « VS » (optionnel). Chaque écran a un curseur (option mise en avant) ;
+    /// de l'ordinateur, map, morceau, difficulté, écran « VS » (optionnel). Chaque écran a un curseur (option mise en avant) ;
     /// <see cref="Confirm"/> retient l'option et passe à l'écran suivant, <see cref="Back"/> revient à l'écran précédent
     /// (pile d'écrans) en gardant le curseur sur le choix déjà fait. À l'étape <see cref="SetupStep.Ready"/>,
     /// <see cref="Result"/> contient la configuration du match.
@@ -36,6 +39,8 @@ namespace Game.Application
     {
         /// <summary>Nombre d'options de l'écran « Mode » (la seconde est grisée : « Bientôt »).</summary>
         public const int ModeCount = 2;
+        /// <summary>Nombre d'options de l'écran « Difficulté » (index = valeur de <see cref="Game.Domain.Difficulty"/>).</summary>
+        public const int DifficultyCount = 2;
 
         readonly GameCatalog catalog;
         readonly bool showVersus;
@@ -47,6 +52,7 @@ namespace Game.Application
         int cpuOutfit = -1;
         int map = -1;
         int song = -1;
+        int difficulty = -1;
         // Personnage auquel appartient le curseur de l'écran des tenues : il repart à 0 si le personnage change.
         int playerOutfitOwner;
         int cpuOutfitOwner;
@@ -65,6 +71,8 @@ namespace Game.Application
                 cursors[(int)SetupStep.CpuOutfit] = previous.Cpu.OutfitIndex;
                 cursors[(int)SetupStep.Map] = previous.MapIndex;
                 cursors[(int)SetupStep.Song] = previous.SongIndex;
+                // Retour au menu : la difficulté du dernier match est proposée, un autre choix reste possible.
+                cursors[(int)SetupStep.Difficulty] = (int)previous.Difficulty;
             }
             else
             {
@@ -93,6 +101,8 @@ namespace Game.Application
         public int CpuOutfitIndex => cpuOutfit;
         public int MapIndex => map;
         public int SongIndex => song;
+        /// <summary>Difficulté retenue (celle du curseur avant ce choix).</summary>
+        public Difficulty Difficulty => (Difficulty)(difficulty >= 0 ? difficulty : cursors[(int)SetupStep.Difficulty]);
 
         /// <summary>Nombre d'options de l'écran actuel (1 pour le titre et l'écran « VS »).</summary>
         public int OptionCount => OptionCountOf(Step);
@@ -220,6 +230,10 @@ namespace Game.Application
                     break;
                 case SetupStep.Song:
                     song = choice;
+                    next = SetupStep.Difficulty;
+                    break;
+                case SetupStep.Difficulty:
+                    difficulty = choice;
                     next = showVersus ? SetupStep.Versus : SetupStep.Ready;
                     break;
                 default:
@@ -228,7 +242,7 @@ namespace Game.Application
             }
 
             if (next == SetupStep.Ready)
-                Result = catalog.CreateSetup(playerCharacter, playerOutfit, cpuCharacter, cpuOutfit, map, song);
+                Result = catalog.CreateSetup(playerCharacter, playerOutfit, cpuCharacter, cpuOutfit, map, song, Difficulty);
             history.Push(Step);
             Step = next;
             return true;
@@ -253,7 +267,7 @@ namespace Game.Application
             int cc = cpuCharacter >= 0 ? cpuCharacter : cursors[(int)SetupStep.CpuCharacter];
             int co = cpuOutfit >= 0 ? cpuOutfit : cursors[(int)SetupStep.CpuOutfit];
             int m = map >= 0 ? map : cursors[(int)SetupStep.Map];
-            return catalog.CreateSetup(pc, ClampOutfit(pc, po), cc, ClampOutfit(cc, co), m, songIndex);
+            return catalog.CreateSetup(pc, ClampOutfit(pc, po), cc, ClampOutfit(cc, co), m, songIndex, Difficulty);
         }
 
         int OptionCountOf(SetupStep step)
@@ -267,6 +281,7 @@ namespace Game.Application
                 case SetupStep.CpuOutfit: return OutfitCount(cpuCharacter >= 0 ? cpuCharacter : cursors[(int)SetupStep.CpuCharacter]);
                 case SetupStep.Map: return catalog.Maps.Count;
                 case SetupStep.Song: return catalog.Songs.Count;
+                case SetupStep.Difficulty: return DifficultyCount;
                 default: return 1;
             }
         }
