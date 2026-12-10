@@ -117,16 +117,20 @@ Une **action logique** (`Lane.Pass`) dit ce que le jeu demande : « fais une pas
 3. Expliquer le trajet ci-dessus, de `BeatPattern.cs:56` à `RapTurn.Press`.
 4. **Manipulation à faire toi-même** : dans `GameControls.cs:70`, remplacer `Keys(Key.Q)` par `Keys(Key.W)` (la touche marquée Z sur AZERTY), sauvegarder, attendre la compilation, Play en Difficile : le rappel devient « Z / Croix » et Z joue la Passe. Remettre `Key.Q` ensuite (le test `HardModePlayTests` vérifie A).
 
-### Essai par un autre testeur (à remplir)
+### Essais réels du mode Difficile
 
-Même morceau, même tempo, Normal puis Difficile. Noter ce qui a été mal lu ou mal joué, sans expliquer pendant l’essai.
+Version testée : source **d419c61** (build Web publié, `version.txt`), Windows 11 Professionnel 26H2, DualSense en USB.
 
-| Date | Testeur | Morceau | Périphérique | Mode | Score / issue | Difficultés de lecture (symboles, couleurs, rappels) | Difficultés de contrôle (touches, boutons, Croix/QTE) |
-|---|---|---|---|---|---|---|---|
-| | | | | Normal | | | |
-| | | | | Difficile | | | |
+| Date | Testeur | Environnement | Périphérique | Modes | Résultat | Ressenti / difficultés |
+|---|---|---|---|---|---|---|
+| 10/12 | Kenzo | Unity 6000.6.12f1 (éditeur) et Brave 159 (build Web) | DualSense (USB) et clavier/souris | Normal et Difficile | Tout fonctionne dans Unity et sur Brave (« tout marche nickel », constaté par Kenzo) | Difficile « plutôt simple » à la manette, « bien difficile » au clavier/souris |
+| 10/12 | Un ami de Kenzo (autre testeur) | Non relevé | Non relevé | Non relevé | A abandonné la partie en cours (jeu fermé), le trouvant trop difficile pour lui ; aucun dysfonctionnement signalé | Difficultés de lecture ou de contrôle précises non relevées ; morceau et score non relevés |
 
-Version testée : commit `…`, Unity ou navigateur + version, OS.
+**À compléter si possible** (critère de la story) : pour l’autre testeur, le morceau joué, le mode (Normal puis Difficile), le périphérique, et ce qui a été mal lu ou mal joué (symboles, couleurs, rappels A / Croix et E / Rond, touches).
+
+**Piste à discuter avec David :** l’écart manette / clavier vient sans doute des touches A et E, éloignées des flèches : au clavier il faut les deux mains. Ce n’est pas changé ici ; le mapping se modifie dans `GameControls.cs:70-71` (voir la manipulation de démo).
+
+**Second essai possible**, si David le demande : refaire jouer l’autre testeur de façon plus guidée, en Normal d’abord puis en Difficile sur le même morceau, en relevant ses difficultés dans le tableau.
 
 ## Tests automatiques (DualSense virtuelle)
 
