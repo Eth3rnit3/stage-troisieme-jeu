@@ -93,8 +93,7 @@ Exemple (manipulation de démo) : mettre le QTE sur Triangle → ligne 60, rempl
 
 | Date | OS | Environnement (Unity ou navigateur + version) | Connexion | Interaction nécessaire | Scénarios 3-6 | Résultat | Limites observées |
 |---|---|---|---|---|---|---|---|
-| | Windows 11 | Unity 6000.6.12f1 (éditeur) | USB | | | | |
-| | Windows 11 | Build Web local — navigateur : | USB | | | | |
-| | Windows 11 | Build Web publié — navigateur : | USB | | | | |
+| 10/12 | Windows (version à compléter) | Unity 6000.6.12f1 (éditeur), source 9206412 | USB | Aucune | 3 à 6 | OK selon Kenzo : « tout fonctionne bien » | Aucune signalée |
+| 10/12 | Windows (version à compléter) | Build Web publié, source c1db7ce — navigateur : à compléter | USB | Appui sur un bouton (comportement attendu du navigateur, à confirmer) | 3 à 6 | OK selon Kenzo : « tout fonctionne bien » | Premier essai (source 9206412) : RangeError « Maximum call stack size exceeded » au chargement, attribuée à un mélange de versions en cache ; corrigé par des noms de fichiers par empreinte (c1db7ce), rechargement forcé ensuite |
 
 Hors périmètre, non testé : Bluetooth, vibrations, gâchettes adaptatives, pavé tactile, plusieurs manettes en même temps (toutes les manettes branchées pilotent le joueur).
