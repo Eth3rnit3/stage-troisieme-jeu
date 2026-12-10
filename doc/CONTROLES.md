@@ -93,7 +93,7 @@ Exemple (manipulation de démo) : mettre le QTE sur Triangle → ligne 60, rempl
 
 | Date | OS | Environnement (Unity ou navigateur + version) | Connexion | Interaction nécessaire | Scénarios 3-6 | Résultat | Limites observées |
 |---|---|---|---|---|---|---|---|
-| 10/12 | Windows 11 Professionnel 10.0.26300 | Unity 6000.6.12f1 (éditeur), source 9206412 | USB (Input Debugger : DualSenseGamepadHID, « DualSense Wireless Controller », Sony, interface HID, ~240 Hz) | Aucune | 3 à 6 | OK, constaté par Kenzo | Aucune |
-| 10/12 | Windows 11 Professionnel 10.0.26300 | Build Web publié, source c1db7ce — navigateur Chromium (Chrome 158 et Brave 159 installés ; lequel n'a pas été précisé) | USB | Appui sur un bouton, page au premier plan | 3 à 6 | OK, constaté par Kenzo | Premier essai (source 9206412) : RangeError « Maximum call stack size exceeded » au chargement, attribuée à un mélange de versions en cache ; corrigé par des noms de fichiers par empreinte (c1db7ce), rechargement forcé ensuite |
+| 10/12 | Windows 11 Professionnel 26H2 (build 26300.9974) | Unity 6000.6.12f1 (éditeur), source 9206412 | USB (Input Debugger : DualSenseGamepadHID, « DualSense Wireless Controller », Sony, interface HID, ~240 Hz, délai moyen ~1,5 ms) | Aucune | 3 à 6 | OK, constaté par Kenzo | Aucune |
+| 10/12 | Windows 11 Professionnel 26H2 (build 26300.9974) | Build Web publié, source c1db7ce — Brave 159.1.101.63 (relevé sur le PC : navigateur par défaut ; Chrome 158 et Edge 158 aussi installés) | USB | Appui sur un bouton, page au premier plan | 3 à 6 | OK, constaté par Kenzo | Premier essai (source 9206412) : RangeError « Maximum call stack size exceeded » au chargement, attribuée à un mélange de versions en cache ; corrigé par des noms de fichiers par empreinte (c1db7ce), rechargement forcé ensuite |
 
 Hors périmètre, non testé : Bluetooth, vibrations, gâchettes adaptatives, pavé tactile, plusieurs manettes en même temps (toutes les manettes branchées pilotent le joueur).
