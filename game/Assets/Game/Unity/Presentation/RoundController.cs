@@ -49,6 +49,8 @@ namespace Game.Unity.Presentation
         Camera worldCamera;
         string playerCinematicFile;
         string cpuCinematicFile;
+        Vector2 playerCinematicSounds = new Vector2((float)FinalGoalCinematic.KickSeconds, (float)FinalGoalCinematic.ImpactSeconds);
+        Vector2 cpuCinematicSounds = new Vector2((float)FinalGoalCinematic.KickSeconds, (float)FinalGoalCinematic.ImpactSeconds);
         AudioSource music;
         Func<Transform, ICinematicPlayer> cinematicPlayerFactory;
         FinalGoalCinematic finalCinematic;
@@ -99,14 +101,18 @@ namespace Game.Unity.Presentation
         /// <summary>
         /// Cinématiques de but final des tenues (fichiers de StreamingAssets, null = aucune), musique à baisser pendant la lecture
         /// et fabrique du lecteur (null = <see cref="VideoCinematicPlayer"/> ; les tests injectent un faux lecteur).
+        /// <paramref name="playerSounds"/> et <paramref name="cpuSounds"/> : instants (s) de la frappe (x) et du filet (y)
+        /// dans chaque vidéo, pour les bruitages (null = ceux de CR7 2017).
         /// </summary>
         public void ConfigureFinalCinematics(string playerFile, string cpuFile, AudioSource music,
-            Func<Transform, ICinematicPlayer> playerFactory = null)
+            Func<Transform, ICinematicPlayer> playerFactory = null, Vector2? playerSounds = null, Vector2? cpuSounds = null)
         {
             playerCinematicFile = string.IsNullOrWhiteSpace(playerFile) ? null : playerFile;
             cpuCinematicFile = string.IsNullOrWhiteSpace(cpuFile) ? null : cpuFile;
             this.music = music;
             cinematicPlayerFactory = playerFactory;
+            if (playerSounds.HasValue) playerCinematicSounds = playerSounds.Value;
+            if (cpuSounds.HasValue) cpuCinematicSounds = cpuSounds.Value;
         }
 
         /// <summary>Change le joueur automatique ; s'applique dès le round en cours (utilisé par les tests).</summary>
@@ -356,7 +362,8 @@ namespace Game.Unity.Presentation
                 ICinematicPlayer player = cinematicPlayerFactory != null
                     ? cinematicPlayerFactory(trackParent)
                     : VideoCinematicPlayer.Create(trackParent);
-                finalCinematic = new FinalGoalCinematic(trackParent, player, music);
+                Vector2 soundTimes = playerWins ? playerCinematicSounds : cpuCinematicSounds;
+                finalCinematic = new FinalGoalCinematic(trackParent, player, music, soundTimes.x, soundTimes.y);
                 finalCinematic.Prepare(FinalGoalCinematic.UrlFor(cinematicFile));
             }
             hud.ShowBanner(playerWins ? "Tu gagnes le round !" : "L'ordi gagne le round…", playerWins ? Win : Lose);

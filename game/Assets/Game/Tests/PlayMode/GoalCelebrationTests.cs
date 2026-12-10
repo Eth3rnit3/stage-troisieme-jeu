@@ -75,7 +75,8 @@ namespace Game.Tests.PlayMode
         {
             RoundBootstrap bootstrap = null;
             yield return LoadRound(b => bootstrap = b);
-            bootstrap.Restart(AutoPlayMode.MissEverything);
+            // L'ordi est Neymar (tenue sans cinématique de but final) : effet habituel du but décisif.
+            bootstrap.Restart(AutoPlayMode.MissEverything, bootstrap.Catalog.CreateSetup("ronaldo", "neymar"));
             RoundController previous = bootstrap.Controller;
 
             yield return WaitUntil(() => previous.RoundsCompleted >= 1, "round 1");

@@ -26,8 +26,9 @@ namespace Game.Unity.Presentation
         const int SortingOrder = 50;
 
         /// <summary>
-        /// Instants de la vidéo (s) où sont joués les bruitages existants : frappe puis filet. Valables pour toutes les
-        /// variantes de CR7 2017 (images 70 et 100 à 30 i/s, voir art/Cinematiques/CR7_ButFinal/README.md).
+        /// Instants par défaut de la vidéo (s) où sont joués les bruitages existants : frappe puis filet. Ce sont ceux de
+        /// CR7 2017 (images 70 et 100 à 30 i/s, voir art/Cinematiques/CR7_ButFinal/README.md) ; une tenue peut en donner
+        /// d'autres (<see cref="OutfitAsset.finalGoalKickSeconds"/>, <see cref="OutfitAsset.finalGoalImpactSeconds"/>).
         /// </summary>
         public const double KickSeconds = 2.3;
         public const double ImpactSeconds = 3.3;
@@ -41,12 +42,20 @@ namespace Game.Unity.Presentation
         float musicVolume = -1f;
         bool disposed;
 
-        public FinalGoalCinematic(Transform parent, ICinematicPlayer player, AudioSource music)
+        public FinalGoalCinematic(Transform parent, ICinematicPlayer player, AudioSource music,
+            double kickSeconds = KickSeconds, double impactSeconds = ImpactSeconds)
         {
             this.parent = parent;
             this.player = player ?? throw new ArgumentNullException(nameof(player));
             this.music = music;
+            KickAt = kickSeconds;
+            ImpactAt = impactSeconds;
         }
+
+        /// <summary>Instant de la vidéo (s) du bruitage de frappe.</summary>
+        public double KickAt { get; }
+        /// <summary>Instant de la vidéo (s) du bruitage du filet.</summary>
+        public double ImpactAt { get; }
 
         /// <summary>Chemin (Windows, éditeur) ou URL (Web) d'un fichier de StreamingAssets.</summary>
         public static string UrlFor(string fileName)
@@ -101,8 +110,8 @@ namespace Game.Unity.Presentation
             {
                 if (image != null && image.texture != player.Texture) image.texture = player.Texture;
                 double t = player.Time;
-                if (!kicked && t >= KickSeconds) { kicked = true; onKick?.Invoke(); }
-                if (!hit && t >= ImpactSeconds) { hit = true; onImpact?.Invoke(); }
+                if (!kicked && t >= KickAt) { kicked = true; onKick?.Invoke(); }
+                if (!hit && t >= ImpactAt) { hit = true; onImpact?.Invoke(); }
                 if (player.State == CinematicState.Finished || player.State == CinematicState.Failed) break;
                 float elapsed = Time.unscaledTime - start;
                 if (elapsed >= SkipGuardSeconds && MenuKeys.SkipCinematic) { Skipped = true; break; }

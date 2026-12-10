@@ -21,6 +21,13 @@ namespace Game.Unity.Presentation
         /// </summary>
         public string PlayerFinalGoalCinematic;
         public string CpuFinalGoalCinematic;
+        /// <summary>Instants (s) de la frappe (x) et du filet (y) dans la cinématique de la tenue du joueur ; idem pour l'ordi.</summary>
+        public Vector2 PlayerFinalGoalSoundTimes = DefaultSoundTimes;
+        public Vector2 CpuFinalGoalSoundTimes = DefaultSoundTimes;
+
+        static Vector2 DefaultSoundTimes => new Vector2((float)FinalGoalCinematic.KickSeconds, (float)FinalGoalCinematic.ImpactSeconds);
+        static Vector2 SoundTimes(OutfitAsset outfit) => outfit != null
+            ? new Vector2(outfit.finalGoalKickSeconds, outfit.finalGoalImpactSeconds) : DefaultSoundTimes;
 
         /// <summary>
         /// Mise en scène des combattants <paramref name="player"/> et <paramref name="cpu"/> (tenues des personnages
@@ -35,6 +42,8 @@ namespace Game.Unity.Presentation
             CpuNativeFacing = cpu != null ? cpu.NativeFacingSign : 1,
             PlayerFinalGoalCinematic = player?.FinalGoalCinematicAgainst(cpuCharacterId),
             CpuFinalGoalCinematic = cpu?.FinalGoalCinematicAgainst(playerCharacterId),
+            PlayerFinalGoalSoundTimes = SoundTimes(player),
+            CpuFinalGoalSoundTimes = SoundTimes(cpu),
             DecorPrefab = map != null ? map.decorPrefab : visuals.pitchPrefab,
             GoalPrefab = map != null && map.goalPrefab != null ? map.goalPrefab : visuals.goalPrefab,
         };

@@ -172,6 +172,8 @@ MonoBehaviour:
         file: Cinematics/CR7_2017_ButFinal_vs_Benzema.mp4
       - opponentId: ronaldo
         file: Cinematics/CR7_2017_ButFinal_vs_Ronaldo.mp4
+      finalGoalKickSeconds: 2.3
+      finalGoalImpactSeconds: 3.3
   - id: messi
     displayName: Messi
     portrait: {fileID: 0}
@@ -182,6 +184,17 @@ MonoBehaviour:
       prefab: {fileID: 100001, guid: bf7ab2db69f24c34ba353b2e4f54600a, type: 3}
       nativeFacing: 0
       finalGoalCinematic: 
+      finalGoalCinematicsByOpponent:
+      - opponentId: ronaldo
+        file: Cinematics/Messi_2016_ButFinal_vs_Ronaldo.mp4
+      - opponentId: neymar
+        file: Cinematics/Messi_2016_ButFinal_vs_Neymar.mp4
+      - opponentId: benzema
+        file: Cinematics/Messi_2016_ButFinal_vs_Benzema.mp4
+      - opponentId: messi
+        file: Cinematics/Messi_2016_ButFinal_vs_Messi.mp4
+      finalGoalKickSeconds: 6.567
+      finalGoalImpactSeconds: 7.667
   - id: benzema
     displayName: Benzema
     portrait: {fileID: 0}

@@ -16,6 +16,8 @@ namespace Game.Tests.PlayMode
     /// Cinématique du but final de Ronaldo « Real Madrid 2017 », une vidéo par adversaire (il y joue le gardien) :
     /// elle remplace ralenti et confettis, se passe avec Entrée, laisse place à l'effet habituel si la vidéo manque ou si
     /// l'adversaire n'a pas de variante, ne concerne pas les autres tenues et ne laisse rien derrière elle.
+    /// Même système pour Messi « Real Madrid 2016 » (crochet puis ballon piqué, gardien anonyme, défenseur = l'adversaire),
+    /// avec ses propres instants de frappe et de filet pour les bruitages.
     /// Le lecteur est un faux (<see cref="FakeCinematicPlayer"/>) : le décodage vidéo n'est pas garanti en batch.
     /// Configuration par défaut de la scène : Ronaldo (joueur) contre Messi (ordi).
     /// </summary>
@@ -27,6 +29,10 @@ namespace Game.Tests.PlayMode
 
         static string VariantFor(string opponentId) =>
             "Cinematics/CR7_2017_ButFinal_vs_" + char.ToUpperInvariant(opponentId[0]) + opponentId.Substring(1) + ".mp4";
+        static string MessiVariantFor(string opponentId) =>
+            "Cinematics/Messi_2016_ButFinal_vs_" + char.ToUpperInvariant(opponentId[0]) + opponentId.Substring(1) + ".mp4";
+        /// <summary>Piqué (image 198) et filet (image 231) de la cinématique de Messi, à 30 i/s.</summary>
+        const double MessiKickSeconds = 6.567, MessiImpactSeconds = 7.667;
         readonly List<FakeCinematicPlayer> fakes = new List<FakeCinematicPlayer>();
         VirtualKeyboard keyboard;
 
@@ -73,6 +79,74 @@ namespace Game.Tests.PlayMode
                 Assert.IsTrue(System.IO.File.Exists(UnityEngine.Application.streamingAssetsPath + "/" + VariantFor(opponent)),
                     VariantFor(opponent) + " est dans StreamingAssets.");
             }
+        }
+
+        [Test]
+        public void MessiRealMadrid2016_HasOneVariantPerOpponentInTheScene()
+        {
+            string scene = System.IO.File.ReadAllText(ScenePath).Replace("\r", "");
+            int messi = scene.IndexOf("label: Real Madrid 2016", System.StringComparison.Ordinal);
+            Assert.Greater(messi, 0);
+            int next = scene.IndexOf("  - id: ", messi, System.StringComparison.Ordinal);
+            string outfit = scene.Substring(messi, next - messi);
+            foreach (string opponent in Opponents)
+            {
+                StringAssert.Contains("- opponentId: " + opponent + "\n        file: " + MessiVariantFor(opponent), outfit);
+                Assert.IsTrue(System.IO.File.Exists(UnityEngine.Application.streamingAssetsPath + "/" + MessiVariantFor(opponent)),
+                    MessiVariantFor(opponent) + " est dans StreamingAssets.");
+            }
+        }
+
+        [UnityTest, Timeout(360000)]
+        public IEnumerator PlayerMessi_PlaysTheVariantOfTheCpuOpponent([ValueSource(nameof(Opponents))] string opponent)
+        {
+            RoundBootstrap bootstrap = null;
+            yield return LoadRound(b => bootstrap = b);
+            UseFakePlayer(bootstrap, 0.5f);
+            bootstrap.Restart(AutoPlayMode.PerfectPlayer, bootstrap.Catalog.CreateSetup("messi", opponent));
+            RoundController controller = bootstrap.Controller;
+
+            bool sawPlaying = false, sawSlowMotion = false;
+            yield return WaitUntil(() =>
+            {
+                if (controller.FinalCinematic != null && controller.FinalCinematic.IsPlaying) sawPlaying = true;
+                if (controller.InFinalSlowMotion) sawSlowMotion = true;
+                return controller.IsMatchComplete;
+            }, "fin du match, Messi contre " + opponent);
+            Assert.AreEqual(1, fakes.Count);
+            StringAssert.EndsWith(MessiVariantFor(opponent), fakes[0].Url, "Cinématique de Messi, " + opponent + " en défenseur.");
+            Assert.AreEqual(MessiKickSeconds, controller.FinalCinematic.KickAt, 1e-3, "Bruitage du piqué.");
+            Assert.AreEqual(MessiImpactSeconds, controller.FinalCinematic.ImpactAt, 1e-3, "Bruitage du filet.");
+            Assert.IsTrue(sawPlaying);
+            Assert.IsFalse(sawSlowMotion);
+            Assert.AreEqual(RoundOutcome.PlayerWins, controller.Match.Match.Winner);
+            Assert.IsTrue(controller.Hud.ReplayVisible);
+        }
+
+        [UnityTest, Timeout(360000)]
+        public IEnumerator CpuMessi_PlaysTheVariantOfThePlayerCharacter([ValueSource(nameof(Opponents))] string playerCharacter)
+        {
+            RoundBootstrap bootstrap = null;
+            yield return LoadRound(b => bootstrap = b);
+            UseFakePlayer(bootstrap, 0.5f);
+            // Le joueur rate tout : Messi (ordi) marque le but décisif contre le personnage du joueur.
+            bootstrap.Restart(AutoPlayMode.MissEverything, bootstrap.Catalog.CreateSetup(playerCharacter, "messi"));
+            RoundController controller = bootstrap.Controller;
+
+            bool sawPlaying = false, sawSlowMotion = false;
+            yield return WaitUntil(() =>
+            {
+                if (controller.FinalCinematic != null && controller.FinalCinematic.IsPlaying) sawPlaying = true;
+                if (controller.InFinalSlowMotion) sawSlowMotion = true;
+                return controller.IsMatchComplete;
+            }, "fin du match, " + playerCharacter + " contre Messi");
+            Assert.AreEqual(1, fakes.Count);
+            StringAssert.EndsWith(MessiVariantFor(playerCharacter), fakes[0].Url, "La cinématique suit la tenue de l'ordi.");
+            Assert.AreEqual(MessiKickSeconds, controller.FinalCinematic.KickAt, 1e-3);
+            Assert.IsTrue(sawPlaying);
+            Assert.IsFalse(sawSlowMotion);
+            Assert.AreEqual(RoundOutcome.CpuWins, controller.Match.Match.Winner);
+            Assert.IsTrue(controller.Hud.ReplayVisible);
         }
 
         [UnityTest, Timeout(360000)]
@@ -134,6 +208,8 @@ namespace Game.Tests.PlayMode
             Assert.IsTrue(sawPlaying, "La cinématique a été jouée.");
             Assert.AreEqual(1, fakes.Count, "Un seul lecteur, pour le but décisif.");
             StringAssert.EndsWith(RonaldoVsMessi, fakes[0].Url, "Configuration par défaut : Messi est le gardien.");
+            Assert.AreEqual(FinalGoalCinematic.KickSeconds, controller.FinalCinematic.KickAt, 1e-3, "Instants de CR7 inchangés.");
+            Assert.AreEqual(FinalGoalCinematic.ImpactSeconds, controller.FinalCinematic.ImpactAt, 1e-3);
             Assert.IsFalse(sawSlowMotion, "Pas de ralenti avec la cinématique.");
             Assert.AreEqual(1f, minTimeScale, 1e-3f, "Le temps reste normal (timeScale ≈ 1).");
             Assert.IsFalse(sawConfetti, "Pas de confettis avec la cinématique.");
@@ -230,8 +306,8 @@ namespace Game.Tests.PlayMode
         {
             RoundBootstrap bootstrap = null;
             yield return LoadRound(b => bootstrap = b);
-            // L'ordi (Messi, Real Madrid 2016, sans cinématique) marque les deux buts.
-            UseFakePlayer(bootstrap, 2f).Restart(AutoPlayMode.MissEverything);
+            // L'ordi (Neymar, Santos 2011, sans cinématique) marque les deux buts.
+            UseFakePlayer(bootstrap, 2f).Restart(AutoPlayMode.MissEverything, bootstrap.Catalog.CreateSetup("ronaldo", "neymar"));
             RoundController controller = bootstrap.Controller;
 
             bool sawSlowMotion = false, sawConfetti = false, sawBigText = false;
@@ -242,7 +318,7 @@ namespace Game.Tests.PlayMode
                 if (controller.Hud.BigGoalText == "BUT !") sawBigText = true;
                 return controller.IsMatchComplete;
             }, "fin du match");
-            Assert.AreEqual(0, fakes.Count, "Aucune cinématique chargée pour Messi.");
+            Assert.AreEqual(0, fakes.Count, "Aucune cinématique chargée pour Neymar.");
             Assert.IsNull(controller.FinalCinematic);
             Assert.IsTrue(sawSlowMotion, "Ralenti habituel.");
             Assert.IsTrue(sawConfetti, "Confettis habituels.");

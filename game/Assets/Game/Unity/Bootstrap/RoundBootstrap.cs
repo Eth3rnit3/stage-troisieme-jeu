@@ -386,7 +386,7 @@ namespace Game.Unity.Bootstrap
             Controller.Initialize(matchUseCase, stage, runtimeRoot.transform, hud, new SfxPlayer(sfxSource), ResolveSounds(),
                 autoPlay, settings.SecondsPerBeat, settings.FirstNoteTime);
             Controller.ConfigureFinalCinematics(cast.PlayerFinalGoalCinematic, cast.CpuFinalGoalCinematic, musicSource,
-                CinematicPlayerFactory);
+                CinematicPlayerFactory, cast.PlayerFinalGoalSoundTimes, cast.CpuFinalGoalSoundTimes);
             EnsureVolume();
             // Aucun élément d'interface ne garde le focus en jeu : les flèches et Espace vont au gameplay.
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);

@@ -41,6 +41,10 @@ namespace Game.Unity.Presentation
         public string finalGoalCinematic;
         [Tooltip("Variantes par adversaire (le personnage adverse y joue le gardien) : prioritaires sur la cinématique commune.")]
         public List<OpponentCinematic> finalGoalCinematicsByOpponent = new List<OpponentCinematic>();
+        [Tooltip("Instant (s) de la frappe dans les vidéos de but final de cette tenue : bruitage du tir.")]
+        public float finalGoalKickSeconds = (float)FinalGoalCinematic.KickSeconds;
+        [Tooltip("Instant (s) où le ballon entre dans le filet dans ces vidéos : bruitage du but.")]
+        public float finalGoalImpactSeconds = (float)FinalGoalCinematic.ImpactSeconds;
 
         /// <summary>
         /// Cinématique du but final de cette tenue contre le personnage <paramref name="opponentCharacterId"/> :

@@ -173,7 +173,10 @@ La pose de célébration du gagnant reprend sa **Success Pose A** (B si A est vi
 
 ## Cinématiques
 
-Une tenue peut avoir une **cinématique de but final** : une vidéo plein écran jouée quand cette tenue marque le but décisif (joueur ou ordi), à la place du ralenti, du flash, du gros « BUT ! » et des confettis. Les autres tenues gardent l’effet habituel. Première cinématique : Ronaldo « Real Madrid 2017 », **une variante par adversaire** : le personnage adverse y joue le gardien.
+Une tenue peut avoir une **cinématique de but final** : une vidéo plein écran jouée quand cette tenue marque le but décisif (joueur ou ordi), à la place du ralenti, du flash, du gros « BUT ! » et des confettis. Les autres tenues gardent l’effet habituel. Deux tenues en ont une, avec **une variante par adversaire** :
+
+- Ronaldo « Real Madrid 2017 » : le personnage adverse y joue le gardien.
+- Messi « Real Madrid 2016 » : l’adversaire y joue le défenseur ; le gardien est une silhouette anonyme (voir plus bas).
 
 **Source Blender.** `art/Cinematiques/CR7_ButFinal/` contient `build_scene.py` (toute la scène est construite par script), le `CR7_ButFinal.blend` généré, les aperçus `apercus/`, les vidéos `renders/` et un README (storyboard détaillé). Style 2,5D : les sprites sont des plans avec alpha tournés vers la caméra ; ballon, cage et filet (clé de forme « Impact »), terrain de nuit, projecteurs, néons cyan et magenta, décor City Night en panorama, traînées, ondes de choc, étincelles et texte 3D sont en 3D. EEVEE, 1920 × 1080, 30 i/s, 250 images (8,3 s), bloom par le compositeur (Glare).
 
@@ -207,7 +210,36 @@ Le brouillon (960 × 540, 16 échantillons) écrit des PNG et une planche `planc
 3. Copier la vidéo dans `StreamingAssets/Cinematics/` et ajouter, sur la tenue Ronaldo « Real Madrid 2017 », une ligne **Opponent Id** (id du personnage) → **File** (`Cinematics/CR7_2017_ButFinal_vs_<Perso>.mp4`).
 4. Ajouter l’id à la liste `Opponents` de `FinalGoalCinematicTests`, lancer les tests PlayMode, puis les captures `CinematicCaptureTests` sur un poste avec décodeur vidéo.
 
-**Ajouter une cinématique à une autre tenue.** Copier le dossier `art/Cinematiques/CR7_ButFinal/`, changer le tireur, les couleurs et les chemins de sortie dans `build_scene.py`, rendre, puis renseigner la cinématique commune ou les variantes par adversaire de la tenue. Recaler `KickSeconds` et `ImpactSeconds` (`FinalGoalCinematic`) si les instants de frappe et de but changent.
+**Ajouter une cinématique à une autre tenue.** Partir de `art/Cinematiques/Messi_ButFinal/build_scene.py`. Il construit le stade, la cage, le ballon et les sprites avec le module partagé `art/Cinematiques/common/scene_commune.py`. Adapter la chorégraphie et les chemins de sortie, rendre, puis renseigner la cinématique commune ou les variantes par adversaire de la tenue. Renseigner aussi sur la tenue **Final Goal Kick Seconds** et **Final Goal Impact Seconds** : ce sont les instants (s) de la frappe et du filet dans la vidéo, pour les bruitages. Par défaut, ils valent 2,3 et 3,3, les valeurs de CR7.
+
+### Cinématique « Messi 2016 — but final »
+
+La séquence s’inspire de l’action de Messi en 2015 face à un défenseur. Source : `art/Cinematiques/Messi_ButFinal/`, avec `build_scene.py`, un README (minutage détaillé), `apercus/` et `renders/`. Une exécution par adversaire : `--opponent Ronaldo|Neymar|Benzema|Messi`.
+
+Elle dure 11,8 s (354 images, 30 i/s). Déroulement :
+
+1. Conduite de balle en travelling.
+2. Feinte de corps.
+3. Crochet à l’image 105, avec un ralenti à 0,4× pendant 0,8 s, une rotation et un zoom de la caméra.
+4. Le défenseur bascule en arrière et reste au sol.
+5. Messi accélère et fait un ballon piqué (image 198, 6,567 s). Le ballon passe au-dessus du gardien.
+6. Filet (image 231, 7,667 s), éclair, « BUT ! » doré.
+7. Fondu au noir, puis plan de célébration : Messi de face montre son maillot n°10 sous un projecteur.
+8. Fondu au blanc.
+
+Poses utilisées (sans micro) :
+
+- Messi, `art/RonaldoMessi/MessiActions/` :
+  - `Messi_Buteur_Sprint` et `Messi_Buteur_Dribble` (conduite) ;
+  - `Messi_Defenseur_Blocage` (feinte) ;
+  - `Messi_Defenseur_TacleDebout` (crochet) ;
+  - `Messi_Buteur_Frappe` (piqué) ;
+  - `Messi_Celebration_Maillot` (célébration).
+- Défenseur : approche avec `Ronaldo_Run1..8` pour Ronaldo, `Buteur_Sprint` et `Buteur_Dribble` pour les autres. Ensuite `Defenseur_Blocage`, puis `Defenseur_TacleDebout` (il bascule en arrière autour des pieds) et `Defenseur_TacleGlisse` au sol. Le mapping est dans `OPPONENTS`.
+- Gardien : `Gardien_Attente` et `Gardien_Plongeon` de l’adversaire, teintés en silhouette bleu nuit. `--gardien adversaire` garde les couleurs d’origine.
+
+Export : `StreamingAssets/Cinematics/Messi_2016_ButFinal_vs_<Adv>.mp4`, H.264 1920 × 1080, 30 i/s, 5,2 Mb/s, environ 8 Mo, sans son.
+Sur la tenue Messi « Real Madrid 2016 », la liste **Final Goal Cinematics By Opponent** donne ronaldo, neymar, benzema et messi. Les instants de bruitage sont 6,567 s et 7,667 s.
 
 ## Informations à conserver
 
@@ -221,6 +253,7 @@ Le brouillon (960 × 540, 16 échantillons) écrit des PNG et une planche `planc
 | Morceaux Bitume, Dernier Round | Beats en boucle au choix avant le match | `art/Musique/generer_beats.ps1` (synthèse C#, 48 kHz, 24 temps, accent au temps 20) | `art/Musique/Bitume_90BPM.wav`, `DernierRound_125BPM.wav`, le script | `Audio/*.wav` : Decompress On Load, PCM, préchargé ; liste Morceaux du `RoundBootstrap` (90 et 125 BPM, offset 0) | Tests `SongTimingTests`, `SongSelectionTests` ; captures `11_choix_morceau.png`, `12_jeu_125bpm.png` |
 | Ballon classique | Ballon blanc et noir | `art/RonaldoMessi/ballon_classique.ps1` (System.Drawing) | le script | `BallonClassique.png` 160 × 160, 206 px/unité, `BallonClassique.prefab` tri 20 | Captures batch |
 | Cinématique but final CR7 2017 (v2) | But décisif de Ronaldo « Real Madrid 2017 », une vidéo par adversaire (gardien) | Blender 5.3, EEVEE, script `build_scene.py --keeper` (sprites en 2,5D) ; poses du stagiaire : course `Ronaldo_Run1..8`, `Ronaldo_Buteur_Frappe`, `<Perso>_Gardien_Attente` et `_Plongeon` | `art/Cinematiques/CR7_ButFinal/build_scene.py`, `renders/` | `StreamingAssets/Cinematics/CR7_2017_ButFinal_vs_Messi|Neymar|Benzema|Ronaldo.mp4` : H.264 1920 × 1080, 30 i/s, 8,3 s, sans son ; tenue Ronaldo, liste Final Goal Cinematics By Opponent | Tests EditMode `FinalGoalCinematicChoiceTests`, PlayMode `FinalGoalCinematicTests` ; captures `CinematicCaptureTests` |
+| Cinématique but final Messi 2016 | But décisif de Messi « Real Madrid 2016 », une vidéo par adversaire (défenseur) ; gardien en silhouette anonyme | Blender 5.3, EEVEE, script `build_scene.py --opponent`, module partagé `art/Cinematiques/common/scene_commune.py` ; poses `MessiActions` sans micro, `Messi_Celebration_Maillot`, poses `Defenseur_*` et `Gardien_*` de chaque adversaire | `art/Cinematiques/Messi_ButFinal/build_scene.py`, `renders/` | `StreamingAssets/Cinematics/Messi_2016_ButFinal_vs_Ronaldo|Neymar|Benzema|Messi.mp4` : H.264 1920 × 1080, 30 i/s, 11,8 s, sans son ; tenue Messi, liste Final Goal Cinematics By Opponent, bruitages à 6,567 s et 7,667 s | PlayMode `FinalGoalCinematicTests` (Messi joueur et ordi contre chaque adversaire) |
 
 Les modèles IA téléchargés, caches et clés API restent hors du dépôt. Les sources utiles, exports retenus et informations de production sont conservés avec le projet. Si une ressource externe est utilisée, conserver son origine et sa licence.
 

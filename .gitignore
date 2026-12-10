@@ -44,3 +44,7 @@
 # Rendus de la cinématique CR7 : doublons de game/Assets/StreamingAssets/Cinematics,
 # régénérés par art/Cinematiques/CR7_ButFinal/build_scene.py
 art/Cinematiques/CR7_ButFinal/renders/
+
+# Rendus de la cinématique Messi : doublons de game/Assets/StreamingAssets/Cinematics,
+# régénérés par art/Cinematiques/Messi_ButFinal/build_scene.py
+art/Cinematiques/Messi_ButFinal/renders/
