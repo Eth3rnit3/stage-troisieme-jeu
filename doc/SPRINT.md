@@ -11,6 +11,24 @@ Le périmètre se décide **lundi après les croquis**. La revue a lieu vendredi
 - Critères de réussite de la démo : Jouer un match complet. Vérifier que le score augmente après chaque but, que l’écran final affiche le bon résultat et que le bouton Rejouer relance le match à 0–0.
 - Première story prévue pour mardi : Rendre le jeu plus beau.
 
+## Avancement au jeudi 10 décembre (midi)
+
+<!-- brouillon à relire par Kenzo ; les statuts officiels restent ceux du tableau GitHub -->
+
+| Objectif ou story | Avancement | Statut proposé |
+|---|---|---|
+| Match solo au clavier contre l’ordi, au premier à 2 buts, deux personnages, décor de nuit | Fait lundi, puis enrichi : tour par tour, Ronaldo, Messi, Benzema et Neymar, choix des tenues et de la map. | Critères de la démo à revérifier avec David |
+| Score après chaque but, écran final et Rejouer à 0–0 | Fait et couvert par les tests PlayMode (2–0, 0–2, 2–1, Rejouer, Menu). | À valider |
+| Rendre le jeu plus beau : poses, pose de réussite après le QTE (#2), tir et effet de but (#6), but final au ralenti | Fait (commits 64738e5 et 5b4571e) ; cinématiques 3D du but final de CR7 (mercredi) et de Messi (jeudi). | À valider |
+| Choix du morceau avant le match | Fait (commit 5b4571e : Bitume 90 BPM, Dernier Round 125 BPM). | À valider |
+| Publier le jeu sur le Web (#7) | Fait mercredi : site GitHub Pages sur `walegain/project-foot-rap-battle` ; mis à jour jeudi. | À valider |
+| Menus façon jeu de combat, bouton de volume | Faits mercredi. | À valider |
+| Jouer à la DualSense PS5 en USB (jeudi matin) | Fait : Unity et Web testés par Kenzo avec la vraie manette ; 4 tests automatiques ; [CONTROLES.md](CONTROLES.md). | **À valider** (acceptation par David et Kenzo) |
+| Mode difficile à six actions | Pas commencé (prévu jeudi après-midi). | À faire |
+| Huit actions, Bluetooth, vibrations | Hors périmètre pour l’instant. | Si temps |
+
+Aucune story n’est marquée « Accepté » ici : l’acceptation se fait avec David.
+
 ## Backlog et validation
 
 [Tableau « Stage — prototype Unity »](https://github.com/users/Eth3rnit3/projects/2)
